@@ -18,7 +18,7 @@
 
   .progress { background: var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin:20px 0; }
   .bar { height:10px; background:#21262d; border-radius:5px; overflow:hidden; }
-  .bar > div { height:100%; width:75%; background:var(--green); }
+  .bar > div { height:100%; width:100%; background:var(--green); }
   .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap:16px; }
   .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
   .card h2 { margin:0; font-size:1.1rem; }
@@ -52,16 +52,16 @@
     <p class="sub">All twelve projects as pillars in rank order, P1 on the left to P12 on the right. Drag to orbit.</p>
     <canvas id="jrvHeroCanvas"></canvas>
     <p class="jrv-info" id="jrvHeroInfo">Hover or tap a pillar. Taller and brighter means higher ranking. Click a completed project to open it.</p>
-    <p class="jrv-legend">Ranking scale:<span class="sw" style="background:#3fb950"></span>Basic<span class="sw" style="background:#58a6ff"></span>Intermediate<span class="sw" style="background:#7c6cf0"></span>Advanced<span class="sw" style="background:#e05d8f"></span>Expert<span class="sw" style="background:#f0b429"></span>Expert+ &middot; Solid glowing pillars with orbs are complete (P1 to P11); wireframe pillars are upcoming (P12).</p>
+    <p class="jrv-legend">Ranking scale:<span class="sw" style="background:#3fb950"></span>Basic<span class="sw" style="background:#58a6ff"></span>Intermediate<span class="sw" style="background:#7c6cf0"></span>Advanced<span class="sw" style="background:#e05d8f"></span>Expert<span class="sw" style="background:#f0b429"></span>Expert+ &middot; All twelve pillars are solid and glowing: the roadmap is complete, P1 to P12.</p>
   </section>
 </header>
 <main>
   <div id="showcaseRoot"></div>
   <div id="staticFallback">
   <div class="progress">
-  <strong>Progress: 11 of 12 projects</strong>
-  <div class="bar" role="progressbar" aria-valuenow="9" aria-valuemin="0" aria-valuemax="12"><div></div></div>
-  <p class="sub">P1 to P11 are complete. P12 follows the original roadmap: social media.</p>
+  <strong>Progress: 12 of 12 projects</strong>
+  <div class="bar" role="progressbar" aria-valuenow="12" aria-valuemin="0" aria-valuemax="12"><div></div></div>
+  <p class="sub">All twelve projects are complete. The original roadmap is finished, basic to expert.</p>
   </div>
   <div class="grid">
 <section class="card" id="card-p1"><span class="level">P1 · Basic</span><h2>To-Do List</h2><p>Menu-driven task list with add, view, remove, and update. Concepts: ArrayList, loops, validated input.</p><div class="links"><a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P1_To_Do_List.java">View Java code</a></div></section>
@@ -75,7 +75,7 @@
 <section class="card" id="card-p9"><span class="level">P9 · Advanced+</span><h2>Face Recognition Attendance</h2><p>Face pattern enrollment with averaged templates, recognition by distance and cosine confidence, unknown rejection, attendance with late cutoff, and reports. Patterns stand in for face embeddings; no camera or OpenCV. Concepts: feature vectors, cosine similarity, threshold matching, reports.</p><div class="links"><a class="demo" href="face-recognition-attendance.html">Live demo</a><a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P9_Face_Recognition_Attendance.java">View Java code</a></div></section>
 <section class="card" id="card-p10"><span class="level">P10 · Advanced+</span><h2>Hotel Booking System</h2><p>Rooms by type, date availability with correct overlap rules, seasonal and weekend pricing, reservations with modify, cancellation fees, and waitlist promotion, check-in and check-out, housekeeping, extra services, exact paise billing, and occupancy, ADR, and RevPAR reports. Data persists through a repository layer to a CSV file. Concepts: date logic, repository layer, file persistence, revenue reports.</p><div class="links"><a class="demo" href="hotel-booking-system.html">Live demo</a><a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P10_Hotel_Booking_System.java">View Java code</a></div></section>
 <section class="card" id="card-p11"><span class="level">P11 · Expert</span><h2>AI Chatbot</h2><p>NLP pipeline with TF-IDF and Naive Bayes intent classification, entity extraction, sentiment, dialogue context, teachable fallback, and held-out evaluation. Concepts: tokenization, stemming, machine learning, dialogue management.</p><div class="links"><a class="demo" href="ai-chatbot.html">Live demo</a><a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P11_AI_Chatbot.java">View Java code</a></div></section>
-<section class="card upcoming"><span class="level">Upcoming</span><h2>P12 Social Media App</h2><p>Planned next in the twelve-project roadmap.</p></section>
+<section class="card" id="card-p12"><span class="level">P12 · Expert+</span><h2>Social Media App</h2><p>Follow graph, ranked feed with explained scores, suggestions, trending, notifications, messages, moderation, and analytics. Concepts: graphs, BFS, ranking, React, Three.js.</p><div class="links"><a class="demo" href="social-media-app.html">Live demo</a><a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P12_Social_Media_App.java">View Java code</a></div></section>
   </div>
   <p class="sub">Static project list. With JavaScript and the React CDN available, this list is replaced by a searchable, filterable React view driven by the shared project data.</p>
   </div>
@@ -85,10 +85,10 @@
   <p>Demos are JavaScript recreations that mirror the Java programs so you can try them in the browser. The <code>.java</code> files in the repository are the real projects. Licensed under the MIT License.</p>
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="projects-data.js?v=9"></script>
-<script src="rank-badge.js?v=9"></script>
+<script src="projects-data.js?v=10"></script>
+<script src="rank-badge.js?v=10"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
-<script src="showcase-app.js?v=9"></script>
+<script src="showcase-app.js?v=10"></script>
 </body>
 </html>

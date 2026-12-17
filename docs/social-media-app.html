@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P12 Social Media App — Demo</title>
+<style>
+  :root { color-scheme: dark; --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --green:#3fb950; --amber:#d29922; --purple:#7c6cf0; --pink:#e05d8f; --gold:#f0b429; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  header, main, footer { max-width:1180px; margin:0 auto; padding:24px 20px; }
+  h1 { margin-bottom:4px; }
+  .sub { color:var(--muted); margin-top:0; }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  code { background:#21262d; padding:2px 6px; border-radius:6px; font-size:.85em; }
+  footer { color:var(--muted); font-size:.9rem; }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin:16px 0; }
+  .layout { display:grid; grid-template-columns: 3fr 2fr; gap:16px; align-items:start; }
+  @media (max-width: 880px) { .layout { grid-template-columns:1fr; } }
+  .jrv-badge { display:flex; align-items:center; gap:14px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:8px 16px; margin:14px 0 0; }
+  #jrvBadgeCanvas { width:220px; height:84px; display:block; flex:none; }
+  .jrv-badge p { margin:0; color:var(--muted); font-size:.9rem; }
+  .jrv-badge strong { color:var(--text); }
+  input, button, select, textarea { font:inherit; padding:9px 12px; border-radius:8px; border:1px solid var(--border); background:#21262d; color:var(--text); }
+  button { cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  .smrow { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .smgrow { flex:1; min-width:180px; }
+  .smpost { border:1px solid var(--border); border-radius:12px; padding:14px; margin:12px 0; background:#0d1117; }
+  .smpost h3 { margin:0 0 4px; font-size:1rem; }
+  .smmeta { color:var(--muted); font-size:.85rem; }
+  .smscore { color:var(--gold); font-size:.82rem; margin-top:8px; }
+  .smchip { display:inline-block; padding:3px 9px; margin:2px; border-radius:999px; border:1px solid var(--border); background:#21262d; font-size:.82rem; }
+  .smlist p { margin:7px 0; }
+  #smGraphCanvas { width:100%; height:320px; display:block; touch-action:none; cursor:pointer; }
+  .smavatar { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:var(--purple); color:#fff; font-weight:700; margin-right:8px; vertical-align:middle; }
+</style>
+</head>
+<body>
+<header>
+  <h1>P12 · Social Media App</h1>
+  <p class="sub">Finale demo mirroring <code>P12_Social_Media_App.java</code>: a directed follow graph, posts with hashtags and mentions, likes, comments, shares, stories, notifications, direct messages, trending hashtags, friend suggestions by mutual followers and graph distance, and feed ranking from recency decay, engagement, affinity, and followed boost with every score explained. Honest scope: the Java core logic plus this genuine React frontend and a Three.js social graph. No Spring Boot backend, database server, or live network claim; state lives in this page and the Java program persists to <code>social-data.csv</code>.</p>
+  <p><a href="index.html">Back to all projects</a> · <a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P12_Social_Media_App.java">View Java code</a></p>
+  <div class="jrv-badge">
+    <canvas id="jrvBadgeCanvas" data-rank="12" aria-label="Rank pillar 12 of 12 highlighted"></canvas>
+    <p><strong>Rank P12 of 12 &middot; Expert+</strong><br>Highlighted pillar among all twelve projects, P1 to P12. Taller and brighter means higher ranking. <a href="index.html">See the full 3D ranking</a></p>
+  </div>
+</header>
+<main>
+  <div id="smRoot"></div>
+  <div id="smFallback" class="panel">
+    <h2>Community preview</h2>
+    <p class="sub">Prince, Asha, Rohan, Meera, Karan, Priya, Arjun, Sneha, Vikram, and Isha post about Java, algorithms, design, and machine learning. With JavaScript and the React CDN available, this becomes a working feed with composing, likes, comments, suggestions, notifications, messages, and a 3D social graph.</p>
+  </div>
+  <noscript><p class="sub">JavaScript is disabled, so the static preview above is shown. The Java program runs the full social network in the terminal.</p></noscript>
+</main>
+<footer>React recreation of the Java social network logic, seeded with the same community. MIT License.</footer>
+<script src="projects-data.js?v=10"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="rank-badge.js?v=10"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+"use strict";
+(function () {
+  var smSeedUsers = [
+    { id: 1, username: "prince", displayName: "Prince Shah", bio: "Building twelve Java projects in public", following: [2, 3, 4, 6] },
+    { id: 2, username: "asha", displayName: "Asha Verma", bio: "Backend engineer, sockets and threads", following: [1, 4, 9] },
+    { id: 3, username: "rohan", displayName: "Rohan Mehta", bio: "Frontend and Three.js visualizations", following: [1, 8] },
+    { id: 4, username: "meera", displayName: "Meera Nair", bio: "Data structures and algorithms", following: [1, 7] },
+    { id: 5, username: "karan", displayName: "Karan Singh", bio: "Android and Kotlin learner", following: [1, 4] },
+    { id: 6, username: "priya", displayName: "Priya Sharma", bio: "Machine learning enthusiast", following: [1, 9] },
+    { id: 7, username: "arjun", displayName: "Arjun Patel", bio: "Competitive programmer", following: [4, 2] },
+    { id: 8, username: "sneha", displayName: "Sneha Reddy", bio: "UI designer who codes", following: [3, 10] },
+    { id: 9, username: "vikram", displayName: "Vikram Rao", bio: "Systems and databases", following: [2, 6] },
+    { id: 10, username: "isha", displayName: "Isha Kapoor", bio: "Open source contributor", following: [8, 1, 6] }
+  ];
+  var smSeedPosts = [
+    { id: 1, authorId: 2, ageHours: 2, text: "Shipped a thread pool chat server today. Sockets finally feel natural. #java #buildinpublic", likes: [1, 4, 7], comments: [{ userId: 1, text: "The unique username handshake was the tricky part." }], shares: 0 },
+    { id: 2, authorId: 3, ageHours: 5, text: "The 3D ranking pillars now swing gently instead of spinning edge-on. Small motion, big readability. #threejs #java", likes: [1, 8], comments: [], shares: 1 },
+    { id: 3, authorId: 4, ageHours: 9, text: "Hash tables in one line: trade memory for average O(1) lookup. #algorithms #java", likes: [1, 2, 7], comments: [{ userId: 4, text: "Worst case still matters for interviews." }], shares: 0 },
+    { id: 4, authorId: 6, ageHours: 14, text: "Naive Bayes hit 91.7 percent held-out accuracy on our chatbot corpus. Confusion pairs are the interesting part. #machinelearning #nlp", likes: [1, 9, 10], comments: [{ userId: 1, text: "Gibberish fallback saved us from false confidence." }], shares: 1 },
+    { id: 5, authorId: 9, ageHours: 26, text: "Dynamic pricing needs explained factors, not magic numbers. Demand, lead time, stay length, loyalty. #systems", likes: [2], comments: [], shares: 0 },
+    { id: 6, authorId: 8, ageHours: 30, text: "Rank badges on every demo so visitors see where each project sits in the ladder. #design #buildinpublic", likes: [3, 10], comments: [], shares: 0 },
+    { id: 7, authorId: 7, ageHours: 48, text: "Graph BFS found my next follow suggestions through mutual connections. #algorithms", likes: [4], comments: [], shares: 0 },
+    { id: 8, authorId: 10, ageHours: 60, text: "First open source pull request merged. Review comments taught me more than the code. #opensource #java", likes: [8, 1], comments: [], shares: 0 },
+    { id: 9, authorId: 5, ageHours: 80, text: "Kotlin coroutines versus Java threads, day three of notes. #android", likes: [], comments: [], shares: 0 },
+    { id: 10, authorId: 1, ageHours: 1, text: "P12 finale in progress: feed ranking with recency decay, engagement, and affinity. Thanks @asha @rohan #java #buildinpublic", likes: [2, 3], comments: [{ userId: 3, text: "Graph view for the demo, obviously." }], shares: 0 }
+  ];
+  var smAffinitySeed = { "1->2": 4, "1->3": 3, "1->4": 3, "1->6": 3, "2->1": 4, "3->1": 3 };
+  function smClone(smValue) { return JSON.parse(JSON.stringify(smValue)); }
+  function smUserById(smUsers, smId) {
+    var smFound = null;
+    smUsers.forEach(function (smUser) { if (smUser.id === smId) { smFound = smUser; } });
+    return smFound;
+  }
+  function smFollowers(smUsers, smId) {
+    return smUsers.filter(function (smUser) { return smUser.following.indexOf(smId) !== -1; }).length;
+  }
+  function smEngagement(smPost) {
+    return smPost.likes.length * 2 + smPost.comments.length * 3 + smPost.shares * 4;
+  }
+  function smScore(smViewer, smPost, smAffinity) {
+    var smRecency = 40 * Math.exp(-smPost.ageHours / 24);
+    var smEng = Math.min(30, smEngagement(smPost) * 1.5);
+    var smAff = Math.min(20, (smAffinity[smViewer.id + "->" + smPost.authorId] || 0) * 2);
+    var smBoost = smViewer.following.indexOf(smPost.authorId) !== -1 ? 25 : 0;
+    return { total: smRecency + smEng + smAff + smBoost, recency: smRecency, engagement: smEng, affinity: smAff, boost: smBoost };
+  }
+  function smFeed(smUsers, smPosts, smViewerId, smAffinity) {
+    var smViewer = smUserById(smUsers, smViewerId);
+    return smPosts.filter(function (smPost) { return smPost.authorId !== smViewerId; })
+      .map(function (smPost) { return { post: smPost, score: smScore(smViewer, smPost, smAffinity) }; })
+      .sort(function (smA, smB) { return smB.score.total - smA.score.total || smA.post.id - smB.post.id; });
+  }
+  function smSuggestions(smUsers, smViewerId) {
+    var smViewer = smUserById(smUsers, smViewerId);
+    var smDist = {};
+    smDist[smViewerId] = 0;
+    var smQueue = [smViewerId];
+    while (smQueue.length) {
+      var smCurrent = smQueue.shift();
+      smUserById(smUsers, smCurrent).following.forEach(function (smNext) {
+        if (smDist[smNext] === undefined) { smDist[smNext] = smDist[smCurrent] + 1; smQueue.push(smNext); }
+      });
+    }
+    return smUsers.filter(function (smUser) {
+      return smUser.id !== smViewerId && smViewer.following.indexOf(smUser.id) === -1;
+    }).map(function (smUser) {
+      var smMutual = smViewer.following.filter(function (smFollowed) {
+        return smUserById(smUsers, smFollowed).following.indexOf(smUser.id) !== -1;
+      }).length;
+      return { user: smUser, mutual: smMutual, distance: smDist[smUser.id] === undefined ? 99 : smDist[smUser.id] };
+    }).sort(function (smA, smB) { return smB.mutual - smA.mutual || smA.distance - smB.distance || smA.user.id - smB.user.id; });
+  }
+  function smTrending(smPosts) {
+    var smCounts = {};
+    smPosts.forEach(function (smPost) {
+      if (smPost.ageHours > 72) { return; }
+      var smSeen = {};
+      smPost.text.split(/\s+/).forEach(function (smWord) {
+        if (smWord.charAt(0) === "#" && smWord.length > 1) {
+          var smTag = smWord.slice(1).replace(/[^A-Za-z0-9_]/g, "").toLowerCase();
+          if (!smSeen[smTag]) {
+            smSeen[smTag] = true;
+            smCounts[smTag] = (smCounts[smTag] || 0) + 1 + Math.floor(smEngagement(smPost) / 10);
+          }
+        }
+      });
+    });
+    return Object.keys(smCounts).map(function (smTag) { return { tag: smTag, weight: smCounts[smTag] }; })
+      .sort(function (smA, smB) { return smB.weight - smA.weight || (smA.tag < smB.tag ? -1 : 1); });
+  }
+  var smGraphState = { renderer: null, scene: null, camera: null, nodes: [], angle: 0.4, raf: 0 };
+  function smDrawGraph(smUsers, smCurrentId, smSelectedId, smOnSelect) {
+    var smCanvas = document.getElementById("smGraphCanvas");
+    if (!smCanvas || typeof THREE === "undefined") { return false; }
+    try {
+      if (!smGraphState.renderer) {
+        smGraphState.renderer = new THREE.WebGLRenderer({ canvas: smCanvas, antialias: true, alpha: true });
+        smGraphState.scene = new THREE.Scene();
+        smGraphState.camera = new THREE.PerspectiveCamera(45, 1.4, 0.1, 100);
+        smGraphState.camera.position.set(0, 2.5, 13);
+        smGraphState.camera.lookAt(0, 0, 0);
+        var smLight = new THREE.PointLight(0xffffff, 1.4, 100);
+        smLight.position.set(5, 8, 8);
+        smGraphState.scene.add(smLight);
+        smGraphState.scene.add(new THREE.AmbientLight(0x8899bb, 0.7));
+        smCanvas.addEventListener("click", function (smEv) {
+          var smRect = smCanvas.getBoundingClientRect();
+          var smMouse = new THREE.Vector2(
+            ((smEv.clientX - smRect.left) / smRect.width) * 2 - 1,
+            -((smEv.clientY - smRect.top) / smRect.height) * 2 + 1);
+          var smRay = new THREE.Raycaster();
+          smRay.setFromCamera(smMouse, smGraphState.camera);
+          var smHits = smRay.intersectObjects(smGraphState.nodes);
+          if (smHits.length && smGraphState.onSelect) { smGraphState.onSelect(smHits[0].object.userData.smUserId); }
+        });
+      }
+      smGraphState.onSelect = smOnSelect;
+      var smScene = smGraphState.scene;
+      while (smScene.children.length > 2) { smScene.remove(smScene.children[2]); }
+      smGraphState.nodes = [];
+      var smPositions = {};
+      var smViewer = smUserById(smUsers, smCurrentId);
+      smUsers.forEach(function (smUser, smIdx) {
+        var smTheta = (smIdx / smUsers.length) * Math.PI * 2;
+        var smRadius = smUser.id === smCurrentId ? 0 : 4.2;
+        var smPos = new THREE.Vector3(Math.cos(smTheta) * smRadius, Math.sin(smIdx * 2.1) * 1.1, Math.sin(smTheta) * smRadius);
+        smPositions[smUser.id] = smPos;
+        var smColor = smUser.id === smCurrentId ? 0xf0b429
+          : smUser.id === smSelectedId ? 0xe05d8f
+          : smViewer.following.indexOf(smUser.id) !== -1 ? 0x3fb950 : 0x58a6ff;
+        var smSphere = new THREE.Mesh(
+          new THREE.SphereGeometry(smUser.id === smCurrentId ? 0.62 : 0.42 + smFollowers(smUsers, smUser.id) * 0.05, 24, 18),
+          new THREE.MeshStandardMaterial({ color: smColor, emissive: smColor, emissiveIntensity: 0.35, roughness: 0.4 }));
+        smSphere.position.copy(smPos);
+        smSphere.userData.smUserId = smUser.id;
+        smScene.add(smSphere);
+        smGraphState.nodes.push(smSphere);
+      });
+      smUsers.forEach(function (smUser) {
+        smUser.following.forEach(function (smTargetId) {
+          var smGeo = new THREE.BufferGeometry().setFromPoints([smPositions[smUser.id], smPositions[smTargetId]]);
+          var smLine = new THREE.Line(smGeo, new THREE.LineBasicMaterial({
+            color: smUser.id === smCurrentId ? 0xf0b429 : 0x44546a, transparent: true, opacity: 0.75
+          }));
+          smScene.add(smLine);
+        });
+      });
+      var smWidth = smCanvas.clientWidth || 520;
+      var smHeight = smCanvas.clientHeight || 320;
+      smGraphState.renderer.setSize(smWidth, smHeight, false);
+      smGraphState.camera.aspect = smWidth / smHeight;
+      smGraphState.camera.updateProjectionMatrix();
+      if (smGraphState.raf) { cancelAnimationFrame(smGraphState.raf); }
+      var smReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var smTick = function () {
+        if (!smReduced) { smGraphState.angle += 0.0035; }
+        smGraphState.scene.rotation.y = Math.sin(smGraphState.angle) * 0.45;
+        smGraphState.renderer.render(smGraphState.scene, smGraphState.camera);
+        smGraphState.raf = requestAnimationFrame(smTick);
+      };
+      smTick();
+      return true;
+    } catch (smErr) {
+      return false;
+    }
+  }
+  function smApp() {
+    var smReact = React;
+    var smH = smReact.createElement;
+    var smUsersState = smReact.useState(function () { return smClone(smSeedUsers); });
+    var smUsers = smUsersState[0];
+    var smSetUsers = smUsersState[1];
+    var smPostsState = smReact.useState(function () { return smClone(smSeedPosts); });
+    var smPosts = smPostsState[0];
+    var smSetPosts = smPostsState[1];
+    var smCurrentState = smReact.useState(1);
+    var smCurrentId = smCurrentState[0];
+    var smSetCurrentId = smCurrentState[1];
+    var smSelectedState = smReact.useState(2);
+    var smSelectedId = smSelectedState[0];
+    var smSetSelectedId = smSelectedState[1];
+    var smDraftState = smReact.useState("");
+    var smDraft = smDraftState[0];
+    var smSetDraft = smDraftState[1];
+    var smCommentState = smReact.useState({});
+    var smCommentDrafts = smCommentState[0];
+    var smSetCommentDrafts = smCommentState[1];
+    var smAffinityState = smReact.useState(function () { return smClone(smAffinitySeed); });
+    var smAffinity = smAffinityState[0];
+    var smSetAffinity = smAffinityState[1];
+    var smNotesState = smReact.useState([
+      { userId: 1, type: "mention", text: "@asha mentioned you in post 10" },
+      { userId: 1, type: "message", text: "@rohan sent you a message" },
+      { userId: 2, type: "like", text: "@prince liked your post 1" }
+    ]);
+    var smNotes = smNotesState[0];
+    var smSetNotes = smNotesState[1];
+    var smMessagesState = smReact.useState([
+      { fromId: 2, toId: 1, text: "P12 feed ranking weights look sensible." },
+      { fromId: 3, toId: 1, text: "I can add the social graph visualization." }
+    ]);
+    var smMessages = smMessagesState[0];
+    var smSetMessages = smMessagesState[1];
+    var smMsgDraftState = smReact.useState("");
+    var smMsgDraft = smMsgDraftState[0];
+    var smSetMsgDraft = smMsgDraftState[1];
+    var smGraphOkState = smReact.useState(typeof THREE !== "undefined");
+    var smGraphOk = smGraphOkState[0];
+    var smSetGraphOk = smGraphOkState[1];
+    var smViewer = smUserById(smUsers, smCurrentId);
+    var smSelected = smUserById(smUsers, smSelectedId);
+    smReact.useEffect(function () {
+      var smOk = smDrawGraph(smUsers, smCurrentId, smSelectedId, function (smId) { smSetSelectedId(smId); });
+      smSetGraphOk(smOk);
+    }, [smUsers, smCurrentId, smSelectedId]);
+    function smBump(smFrom, smTo, smAmount) {
+      smSetAffinity(function (smPrev) {
+        var smNext = smClone(smPrev);
+        var smKey = smFrom + "->" + smTo;
+        smNext[smKey] = (smNext[smKey] || 0) + smAmount;
+        return smNext;
+      });
+    }
+    function smNotify(smUserId, smType, smText) {
+      if (smUserId === smCurrentId) { return; }
+      smSetNotes(function (smPrev) { return smPrev.concat([{ userId: smUserId, type: smType, text: smText }]); });
+    }
+    function smCompose() {
+      var smText = smDraft.trim();
+      if (!smText) { return; }
+      var smNextId = smPosts.reduce(function (smMax, smPost) { return Math.max(smMax, smPost.id); }, 0) + 1;
+      smSetPosts(function (smPrev) {
+        return smPrev.concat([{ id: smNextId, authorId: smCurrentId, ageHours: 0, text: smText, likes: [], comments: [], shares: 0 }]);
+      });
+      smText.split(/\s+/).forEach(function (smWord) {
+        if (smWord.charAt(0) === "@") {
+          var smTarget = smUsers.filter(function (smUser) {
+            return smUser.username === smWord.slice(1).replace(/[^A-Za-z0-9_]/g, "").toLowerCase();
+          })[0];
+          if (smTarget) { smNotify(smTarget.id, "mention", "@" + smViewer.username + " mentioned you in post " + smNextId); }
+        }
+      });
+      smSetDraft("");
+    }
+    function smToggleLike(smPost) {
+      var smLiked = smPost.likes.indexOf(smCurrentId) !== -1;
+      smSetPosts(function (smPrev) {
+        return smPrev.map(function (smItem) {
+          if (smItem.id !== smPost.id) { return smItem; }
+          var smCopy = smClone(smItem);
+          smCopy.likes = smLiked
+            ? smCopy.likes.filter(function (smId) { return smId !== smCurrentId; })
+            : smCopy.likes.concat([smCurrentId]);
+          return smCopy;
+        });
+      });
+      if (!smLiked) {
+        smBump(smCurrentId, smPost.authorId, 1);
+        smNotify(smPost.authorId, "like", "@" + smViewer.username + " liked your post " + smPost.id);
+      }
+    }
+    function smAddComment(smPost) {
+      var smText = (smCommentDrafts[smPost.id] || "").trim();
+      if (!smText) { return; }
+      smSetPosts(function (smPrev) {
+        return smPrev.map(function (smItem) {
+          if (smItem.id !== smPost.id) { return smItem; }
+          var smCopy = smClone(smItem);
+          smCopy.comments = smCopy.comments.concat([{ userId: smCurrentId, text: smText }]);
+          return smCopy;
+        });
+      });
+      smBump(smCurrentId, smPost.authorId, 2);
+      smNotify(smPost.authorId, "comment", "@" + smViewer.username + " commented on your post " + smPost.id);
+      var smNextDrafts = smClone(smCommentDrafts);
+      smNextDrafts[smPost.id] = "";
+      smSetCommentDrafts(smNextDrafts);
+    }
+    function smSharePost(smPost) {
+      smSetPosts(function (smPrev) {
+        return smPrev.map(function (smItem) {
+          if (smItem.id !== smPost.id) { return smItem; }
+          var smCopy = smClone(smItem);
+          smCopy.shares += 1;
+          return smCopy;
+        });
+      });
+      smBump(smCurrentId, smPost.authorId, 2);
+      smNotify(smPost.authorId, "share", "@" + smViewer.username + " shared your post " + smPost.id);
+    }
+    function smToggleFollow(smTargetId) {
+      var smFollowing = smViewer.following.indexOf(smTargetId) !== -1;
+      smSetUsers(function (smPrev) {
+        return smPrev.map(function (smUser) {
+          if (smUser.id !== smCurrentId) { return smUser; }
+          var smCopy = smClone(smUser);
+          smCopy.following = smFollowing
+            ? smCopy.following.filter(function (smId) { return smId !== smTargetId; })
+            : smCopy.following.concat([smTargetId]);
+          return smCopy;
+        });
+      });
+      if (!smFollowing) {
+        smBump(smCurrentId, smTargetId, 2);
+        smNotify(smTargetId, "follow", "@" + smViewer.username + " started following you");
+      }
+    }
+    function smSendMessage() {
+      var smText = smMsgDraft.trim();
+      if (!smText || smSelectedId === smCurrentId) { return; }
+      smSetMessages(function (smPrev) {
+        return smPrev.concat([{ fromId: smCurrentId, toId: smSelectedId, text: smText }]);
+      });
+      smNotify(smSelectedId, "message", "@" + smViewer.username + " sent you a message");
+      smSetMsgDraft("");
+    }
+    var smRanked = smFeed(smUsers, smPosts, smCurrentId, smAffinity);
+    var smSuggest = smSuggestions(smUsers, smCurrentId).slice(0, 4);
+    var smTrend = smTrending(smPosts).slice(0, 6);
+    var smMyNotes = smNotes.filter(function (smNote) { return smNote.userId === smCurrentId; });
+    var smThread = smMessages.filter(function (smMsg) {
+      return (smMsg.fromId === smCurrentId && smMsg.toId === smSelectedId)
+        || (smMsg.fromId === smSelectedId && smMsg.toId === smCurrentId);
+    });
+    function smPostCard(smEntry) {
+      var smPost = smEntry.post;
+      var smAuthor = smUserById(smUsers, smPost.authorId);
+      var smLiked = smPost.likes.indexOf(smCurrentId) !== -1;
+      return smH("article", { key: smPost.id, className: "smpost" },
+        smH("h3", null,
+          smH("span", { className: "smavatar" }, smAuthor.displayName.charAt(0)),
+          smAuthor.displayName + " ",
+          smH("span", { className: "smmeta" }, "@" + smAuthor.username + " · " + smPost.ageHours + "h ago")),
+        smH("p", null, smPost.text),
+        smH("p", { className: "smscore" },
+          "score " + smEntry.score.total.toFixed(2) + " = recency " + smEntry.score.recency.toFixed(2)
+          + " + engagement " + smEntry.score.engagement.toFixed(2)
+          + " + affinity " + smEntry.score.affinity.toFixed(2)
+          + " + followed boost " + smEntry.score.boost.toFixed(2)),
+        smPost.comments.map(function (smComment, smIdx) {
+          return smH("p", { key: smIdx, className: "smmeta" },
+            "@" + smUserById(smUsers, smComment.userId).username + ": " + smComment.text);
+        }),
+        smH("div", { className: "smrow" },
+          smH("button", { type: "button", onClick: function () { smToggleLike(smPost); } },
+            (smLiked ? "Unlike " : "Like ") + smPost.likes.length),
+          smH("button", { type: "button", onClick: function () { smSharePost(smPost); } },
+            "Share " + smPost.shares),
+          smH("input", {
+            className: "smgrow", type: "text", placeholder: "Add a comment",
+            "aria-label": "Comment on post " + smPost.id,
+            value: smCommentDrafts[smPost.id] || "",
+            onChange: function (smEv) {
+              var smNext = smClone(smCommentDrafts);
+              smNext[smPost.id] = smEv.target.value;
+              smSetCommentDrafts(smNext);
+            }
+          }),
+          smH("button", { type: "button", onClick: function () { smAddComment(smPost); } }, "Comment")));
+    }
+    return smH("div", { className: "layout" },
+      smH("div", null,
+        smH("section", { className: "panel" },
+          smH("div", { className: "smrow" },
+            smH("strong", null, "Acting as"),
+            smH("select", {
+              "aria-label": "Act as user", value: smCurrentId,
+              onChange: function (smEv) { smSetCurrentId(parseInt(smEv.target.value, 10)); }
+            }, smUsers.map(function (smUser) {
+              return smH("option", { key: smUser.id, value: smUser.id },
+                "@" + smUser.username + " " + smUser.displayName);
+            })),
+            smH("span", { className: "smmeta" },
+              smFollowers(smUsers, smCurrentId) + " followers · " + smViewer.following.length + " following")),
+          smH("div", { className: "smrow", style: { marginTop: "12px" } },
+            smH("input", {
+              className: "smgrow", type: "text", placeholder: "Compose with #hashtags and @mentions",
+              "aria-label": "Compose post", value: smDraft,
+              onChange: function (smEv) { smSetDraft(smEv.target.value); }
+            }),
+            smH("button", { type: "button", onClick: smCompose }, "Post"))),
+        smH("section", { className: "panel" },
+          smH("h2", null, "Timeline for @" + smViewer.username),
+          smH("p", { className: "sub" }, "Ranked by recency decay, engagement, affinity, and followed boost. Every score is explained."),
+          smRanked.map(smPostCard))),
+      smH("div", null,
+        smH("section", { className: "panel" },
+          smH("h2", null, "Social graph"),
+          smH("p", { className: "sub" }, "Gold is you, green is followed, blue is everyone else, pink is selected. Click a node for the profile."),
+          smGraphOk
+            ? smH("canvas", { id: "smGraphCanvas", "aria-label": "3D social graph" })
+            : smH("div", { className: "smlist" },
+                smH("p", { className: "sub" }, "3D graph unavailable, showing the follow list instead."),
+                smUsers.map(function (smUser) {
+                  return smH("p", { key: smUser.id },
+                    smH("button", { type: "button", onClick: function () { smSetSelectedId(smUser.id); } },
+                      "@" + smUser.username),
+                    " follows " + smUser.following.map(function (smId) {
+                      return "@" + smUserById(smUsers, smId).username;
+                    }).join(", "));
+                }))),
+        smH("section", { className: "panel smlist" },
+          smH("h2", null, "Profile"),
+          smH("p", null, smH("span", { className: "smavatar" }, smSelected.displayName.charAt(0)),
+            smH("strong", null, smSelected.displayName), " @" + smSelected.username),
+          smH("p", { className: "sub" }, smSelected.bio),
+          smH("p", null, smFollowers(smUsers, smSelectedId) + " followers · "
+            + smSelected.following.length + " following"),
+          smSelectedId !== smCurrentId
+            ? smH("button", { type: "button", onClick: function () { smToggleFollow(smSelectedId); } },
+                smViewer.following.indexOf(smSelectedId) !== -1 ? "Unfollow" : "Follow")
+            : smH("p", { className: "sub" }, "This is you.")),
+        smH("section", { className: "panel smlist" },
+          smH("h2", null, "Suggested for you"),
+          smSuggest.map(function (smEntry) {
+            return smH("p", { key: smEntry.user.id },
+              smH("button", { type: "button", onClick: function () { smSetSelectedId(smEntry.user.id); } },
+                "@" + smEntry.user.username),
+              " mutual " + smEntry.mutual + " · distance "
+              + (smEntry.distance >= 99 ? "unreachable" : smEntry.distance) + " ",
+              smH("button", { type: "button", onClick: function () { smToggleFollow(smEntry.user.id); } }, "Follow"));
+          })),
+        smH("section", { className: "panel" },
+          smH("h2", null, "Trending"),
+          smTrend.map(function (smEntry) {
+            return smH("span", { key: smEntry.tag, className: "smchip" },
+              "#" + smEntry.tag + " " + smEntry.weight);
+          })),
+        smH("section", { className: "panel smlist" },
+          smH("h2", null, "Notifications"),
+          smMyNotes.length
+            ? smMyNotes.map(function (smNote, smIdx) {
+                return smH("p", { key: smIdx }, "[" + smNote.type + "] " + smNote.text);
+              })
+            : smH("p", { className: "sub" }, "No notifications.")),
+        smH("section", { className: "panel smlist" },
+          smH("h2", null, "Messages with @" + smSelected.username),
+          smThread.length
+            ? smThread.map(function (smMsg, smIdx) {
+                return smH("p", { key: smIdx },
+                  "@" + smUserById(smUsers, smMsg.fromId).username + ": " + smMsg.text);
+              })
+            : smH("p", { className: "sub" }, "No messages yet."),
+          smH("div", { className: "smrow" },
+            smH("input", {
+              className: "smgrow", type: "text", placeholder: "Message @" + smSelected.username,
+              "aria-label": "Direct message", value: smMsgDraft,
+              onChange: function (smEv) { smSetMsgDraft(smEv.target.value); }
+            }),
+            smH("button", { type: "button", onClick: smSendMessage }, "Send")))));
+  }
+  if (typeof React !== "undefined" && typeof ReactDOM !== "undefined") {
+    var smFallback = document.getElementById("smFallback");
+    if (smFallback) { smFallback.style.display = "none"; }
+    ReactDOM.createRoot(document.getElementById("smRoot")).render(React.createElement(smApp));
+  }
+})();
+</script>
+</body>
+</html>
