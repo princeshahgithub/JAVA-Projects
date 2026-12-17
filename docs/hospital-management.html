@@ -30,7 +30,7 @@
 <body>
 <header>
   <h1>P5 · Hospital Management System</h1>
-  <p class="sub">Playable demo mirroring the Java program <code>P5_Hospital_Management_System.java</code>: patient and doctor records, appointments, admission and discharge, and billing at Rs 1000 per ward day plus consultation fee.
+  <p class="sub">Playable demo mirroring the Java program <code>P5_Hospital_Management_System.java</code>: patient and doctor records with blood group, phone, and condition, patient update and delete, appointments, admission and discharge, billing at Rs 1000 per ward day plus consultation fee, and a dashboard. The Java program also has a Swing GUI dashboard mode: run it with the gui argument.
   <a href="index.html">Back to all projects</a> ·
   <a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P5_Hospital_Management_System.java">View Java code</a></p>
   <p class="msg" id="hmMsg"></p>
@@ -46,11 +46,21 @@
       <input id="hmPatientName" type="text" placeholder="Sara Thomas">
       <label for="hmPatientAge">Age</label>
       <input id="hmPatientAge" type="number" placeholder="27">
-      <label for="hmPatientAilment">Ailment</label>
+      <label for="hmPatientGender">Gender</label>
+      <select id="hmPatientGender"><option>Male</option><option>Female</option><option>Other</option></select>
+      <label for="hmPatientAilment">Condition</label>
       <input id="hmPatientAilment" type="text" placeholder="Fever">
+      <label for="hmPatientPhone">Phone</label>
+      <input id="hmPatientPhone" type="text" placeholder="123-456-7890">
+      <label for="hmPatientBlood">Blood group</label>
+      <select id="hmPatientBlood"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
       <button id="hmAddPatient" type="button">Add patient</button>
+      <button id="hmUpdatePatient" type="button">Update patient</button>
+      <button id="hmDeletePatient" type="button">Delete patient</button>
     </section>
     <section class="panel">
+      <h2>Dashboard</h2>
+      <ul id="hmDashboard"></ul>
       <h2>Doctors</h2>
       <ul id="hmDoctors"></ul>
       <h2>Appointments</h2>
@@ -89,10 +99,16 @@
 "use strict";
 (function () {
   var hmPatients = [
-    { id: 101, name: "Aarav Shah", age: 30, ailment: "Flu", admitted: false, days: 0 },
-    { id: 102, name: "Meera Patel", age: 45, ailment: "Diabetes", admitted: false, days: 0 },
-    { id: 103, name: "Kabir Singh", age: 62, ailment: "Heart checkup", admitted: false, days: 0 }
+    { id: 101, name: "John Smith", age: 45, gender: "Male", ailment: "Hypertension", phone: "123-456-7890", blood: "O+", admitted: false, days: 0 },
+    { id: 102, name: "Emma Wilson", age: 32, gender: "Female", ailment: "Diabetes Type 2", phone: "234-567-8901", blood: "A-", admitted: false, days: 0 },
+    { id: 103, name: "Michael Brown", age: 57, gender: "Male", ailment: "Coronary Artery Disease", phone: "345-678-9012", blood: "B+", admitted: false, days: 0 },
+    { id: 104, name: "Sophia Garcia", age: 28, gender: "Female", ailment: "Pneumonia", phone: "456-789-0123", blood: "AB+", admitted: false, days: 0 },
+    { id: 105, name: "Robert Johnson", age: 72, gender: "Male", ailment: "Arthritis", phone: "567-890-1234", blood: "O-", admitted: false, days: 0 },
+    { id: 106, name: "Olivia Martinez", age: 19, gender: "Female", ailment: "Asthma", phone: "678-901-2345", blood: "A+", admitted: false, days: 0 },
+    { id: 107, name: "William Taylor", age: 41, gender: "Male", ailment: "Migraine", phone: "789-012-3456", blood: "B-", admitted: false, days: 0 }
   ];
+  var hmStaffCount = 2;
+  var hmBills = [];
   var hmDoctors = [
     { id: 201, name: "Dr. Rao", age: 50, spec: "Cardiology", fee: 500 },
     { id: 202, name: "Dr. Iyer", age: 42, spec: "General Medicine", fee: 400 },
@@ -125,11 +141,52 @@
     });
     if (current) { sel.value = current; }
   }
+  function hmEsc(text) {
+    return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function hmValidPhone(phone) {
+    if (!/^[+0-9][0-9 \-]{6,14}$/.test(phone)) { return false; }
+    var digits = phone.replace(/[^0-9]/g, "").length;
+    return digits >= 7 && digits <= 15;
+  }
+  function hmDashboard() {
+    var admitted = hmPatients.filter(function (p) { return p.admitted; }).length;
+    var revenue = hmBills.reduce(function (sum, total) { return sum + total; }, 0);
+    var avgAge = hmPatients.length === 0 ? 0 :
+      hmPatients.reduce(function (sum, p) { return sum + p.age; }, 0) / hmPatients.length;
+    var blood = {};
+    var conditions = {};
+    hmPatients.forEach(function (p) {
+      blood[p.blood] = (blood[p.blood] || 0) + 1;
+      conditions[p.ailment] = (conditions[p.ailment] || 0) + 1;
+    });
+    var lines = [
+      "Total patients: " + hmPatients.length,
+      "Currently admitted: " + admitted,
+      "Total doctors: " + hmDoctors.length,
+      "Total staff: " + hmStaffCount,
+      "Total appointments: " + hmAppointments.length,
+      "Bills generated: " + hmBills.length,
+      "Total revenue: Rs " + revenue.toFixed(2),
+      "Average patient age: " + avgAge.toFixed(1),
+      "Blood groups: " + Object.keys(blood).sort().map(function (g) {
+        return g + " " + blood[g];
+      }).join(", "),
+      "Conditions: " + Object.keys(conditions).sort().map(function (c) {
+        return hmEsc(c) + " " + conditions[c];
+      }).join(", ")
+    ];
+    hmEl("hmDashboard").innerHTML = lines.map(function (line) {
+      return "<li>" + line + "</li>";
+    }).join("");
+  }
   function hmRender() {
     hmEl("hmPatients").innerHTML = hmPatients.map(function (p) {
-      return "<li>" + p.id + " | " + p.name + " | Age " + p.age + " | " + p.ailment +
+      return "<li>" + p.id + " | " + hmEsc(p.name) + " | Age " + p.age + " | " + hmEsc(p.gender) +
+        " | " + hmEsc(p.ailment) + " | " + hmEsc(p.phone) + " | Blood " + p.blood +
         " | " + (p.admitted ? "Admitted" : "Not admitted") + "</li>";
     }).join("");
+    hmDashboard();
     hmEl("hmDoctors").innerHTML = hmDoctors.map(function (d) {
       return "<li>" + d.id + " | " + d.name + " | " + d.spec + " | Fee Rs " + d.fee.toFixed(2) + "</li>";
     }).join("");
@@ -145,22 +202,64 @@
     hmFillSelect("hmApptDoctor", hmDoctors, doctorLabel);
     hmFillSelect("hmBillDoctor", hmDoctors, doctorLabel);
   }
-  hmEl("hmAddPatient").addEventListener("click", function () {
+  function hmPatientFromForm() {
     var id = parseInt(hmEl("hmPatientId").value, 10);
     var patientName = hmEl("hmPatientName").value.trim();
     var age = parseInt(hmEl("hmPatientAge").value, 10);
+    var gender = hmEl("hmPatientGender").value;
     var ailment = hmEl("hmPatientAilment").value.trim();
+    var phone = hmEl("hmPatientPhone").value.trim();
+    var blood = hmEl("hmPatientBlood").value;
     if (!id || !patientName || isNaN(age) || age < 0 || age > 120 || !ailment) {
       hmMsg("Fill every field with a valid age between 0 and 120.");
+      return null;
+    }
+    if (!hmValidPhone(phone)) {
+      hmMsg("Invalid phone number. Use 7 to 15 digits, spaces, dashes, or a leading +.");
+      return null;
+    }
+    return { id: id, name: patientName, age: age, gender: gender, ailment: ailment,
+      phone: phone, blood: blood, admitted: false, days: 0 };
+  }
+  hmEl("hmAddPatient").addEventListener("click", function () {
+    var patient = hmPatientFromForm();
+    if (!patient) { return; }
+    if (hmFindPatient(patient.id)) {
+      hmMsg("Patient ID " + patient.id + " already exists.");
       return;
     }
-    if (hmFindPatient(id)) {
-      hmMsg("Patient ID " + id + " already exists.");
-      return;
-    }
-    hmPatients.push({ id: id, name: patientName, age: age, ailment: ailment, admitted: false, days: 0 });
+    hmPatients.push(patient);
     hmRender();
-    hmMsg("Patient " + patientName + " added with ID " + id + ".");
+    hmMsg("Patient " + patient.name + " added with ID " + patient.id + ".");
+  });
+  hmEl("hmUpdatePatient").addEventListener("click", function () {
+    var updated = hmPatientFromForm();
+    if (!updated) { return; }
+    var existing = hmFindPatient(updated.id);
+    if (!existing) {
+      hmMsg("No patient found with ID " + updated.id + ".");
+      return;
+    }
+    existing.name = updated.name;
+    existing.age = updated.age;
+    existing.gender = updated.gender;
+    existing.ailment = updated.ailment;
+    existing.phone = updated.phone;
+    existing.blood = updated.blood;
+    hmRender();
+    hmMsg("Patient " + existing.name + " updated successfully.");
+  });
+  hmEl("hmDeletePatient").addEventListener("click", function () {
+    var id = parseInt(hmEl("hmPatientId").value, 10);
+    var existing = hmFindPatient(id);
+    if (!existing) {
+      hmMsg("No patient found with ID " + id + ".");
+      return;
+    }
+    hmPatients = hmPatients.filter(function (p) { return p.id !== id; });
+    hmAppointments = hmAppointments.filter(function (a) { return a.patientId !== id; });
+    hmRender();
+    hmMsg("Patient " + existing.name + " deleted successfully.");
   });
   hmEl("hmBook").addEventListener("click", function () {
     var patient = hmFindPatient(parseInt(hmEl("hmApptPatient").value, 10));
@@ -217,6 +316,8 @@
     var days = patient.days > 0 ? patient.days : parseInt(hmEl("hmWardDays").value, 10) || 0;
     var ward = days * 1000;
     var total = doctor.fee + ward;
+    hmBills.push(total);
+    hmDashboard();
     hmEl("hmBill").textContent =
       "Bill for " + patient.name + " (ID " + patient.id + ")\n" +
       "Doctor: " + doctor.name + " (" + doctor.spec + ")\n" +
@@ -230,7 +331,7 @@
     var results = [];
     hmPatients.forEach(function (p) {
       if (String(p.id) === query || p.name.toLowerCase().indexOf(query) >= 0) {
-        results.push("Patient: " + p.id + " | " + p.name + " | " + p.ailment);
+        results.push("Patient: " + p.id + " | " + hmEsc(p.name) + " | " + hmEsc(p.ailment) + " | Blood " + p.blood);
       }
     });
     hmDoctors.forEach(function (d) {
