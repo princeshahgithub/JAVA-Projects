@@ -88,9 +88,9 @@
   </div>
 </main>
 <footer>JavaScript recreation of the Java program classifier and dialogue logic, trained in your browser on the same style of corpus. MIT License.</footer>
-<script src="projects-data.js?v=9"></script>
+<script src="projects-data.js?v=10"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="rank-badge.js?v=9"></script>
+<script src="rank-badge.js?v=10"></script>
 <script>
 "use strict";
 (function () {
@@ -112,6 +112,21 @@
     lambda: "A lambda is a compact anonymous function for functional interfaces.",
     jvm: "The JVM runs bytecode anywhere, with garbage collection and just-in-time compilation."
   };
+  var acConceptMore = {
+    oop: "In this repo P5 Hospital and P12 Social Media model people and posts as objects with their own state and behavior.",
+    inheritance: "Use it for true is-a relationships; composition is safer when behavior varies independently.",
+    polymorphism: "A Person reference can point to a Patient or Doctor, and the overridden method that runs is chosen at runtime, not compile time.",
+    encapsulation: "Validation inside setters and constructors keeps invalid state, like negative ages, from ever existing.",
+    abstraction: "P7 WeatherService and P10 HotelRepository are interfaces, so sample, live, CSV, or JDBC implementations can swap behind one contract.",
+    exception: "Checked exceptions force callers to handle failure; unchecked ones signal programming errors.",
+    thread: "Shared state needs synchronization or concurrent collections, which is why P6 uses ConcurrentHashMap for connected users.",
+    collection: "Choose by access pattern: index access ArrayList, key lookup HashMap, membership HashSet, sorted order TreeMap.",
+    interface: "Java allows implementing many interfaces but extending one class, so interfaces carry shared behavior contracts.",
+    generics: "Wildcards like List of extends Number let APIs accept subtypes while staying type safe.",
+    stream: "Streams are lazy: intermediate operations run only when a terminal operation like collect pulls values through.",
+    lambda: "Lambdas capture effectively final local variables and power comparators and event handlers across these projects.",
+    jvm: "The same bytecode runs on any platform with a JVM, which is the write once, run anywhere promise."
+  };
   var acProjects = [
     ["To-Do List", "Basic", "menu-driven task list with ArrayList CRUD", "complete"],
     ["Number Guessing Game", "Basic", "guess 1 to 100 with hints and replay", "complete"],
@@ -124,7 +139,7 @@
     ["Face Recognition Attendance", "Advanced+", "synthetic faces, 128-dimension embeddings, calibration, liveness", "complete"],
     ["Hotel Booking System", "Advanced+", "dynamic pricing, revenue forecast, loyalty, 3D building demo", "complete"],
     ["AI Chatbot", "Expert", "TF-IDF, Naive Bayes intents, dialogue context, teachable fallback", "complete"],
-    ["Social Media App", "Expert+", "users, posts, likes, follows, feed generation", "upcoming"]
+    ["Social Media App", "Expert+", "follow graph, ranked feed with explained scores, suggestions, trending, notifications, messages, moderation, analytics", "complete"]
   ];
   var acCorpus = [
     ["greeting", "hello", "hi there", "hey", "good morning", "good evening", "hello chatbot", "hi how are you", "hey friend", "greetings", "hello there bot"],
@@ -266,7 +281,7 @@
     if (acLevel === "intermediate") { acState.lastProject = 6; return "Try P5 Hospital Management, then P6 Chat Application for sockets and threads. Say yes for details on P6."; }
     if (acLevel === "advanced") { acState.lastProject = 9; return "P8 E-commerce System, then P9 Face Recognition Attendance. Say yes for details on P9."; }
     acState.lastProject = 11;
-    return "You are ready for P11 AI Chatbot, this very demo, then the P12 finale. Say yes for details on P11.";
+    return "You are ready for P11 AI Chatbot, this very demo, then the P12 Social Media finale. Say yes for details on P11.";
   }
   function acCalculate(acText) {
     var acExpr = acText.toLowerCase().replace(/plus/g, "+").replace(/minus/g, "-")
@@ -317,32 +332,32 @@
     if (acE.name) { acState.userName = acE.name; }
     if (acLower.indexOf("/teach ") === 0) {
       var acBody = acText.slice(7), acSplit = acBody.indexOf("=>");
-      if (acSplit < 0) { return { text: "Usage: /teach question => answer", ranked: [] }; }
+      if (acSplit < 0) { return { text: "Usage: /teach question => answer", ranked: [{ intent: "teach", prob: 1 }] }; }
       acState.learned[acTokenize(acBody.slice(0, acSplit)).join(" ")] = acBody.slice(acSplit + 2).trim();
-      return { text: "Learned. Ask me that question again and I will recall it.", ranked: [] };
+      return { text: "Learned. Ask me that question again and I will recall it.", ranked: [{ intent: "teach", prob: 1 }] };
     }
     if (acState.pendingFirst) {
       var acFirst = acState.pendingFirst, acSecond = acState.pendingSecond;
       acState.pendingFirst = null; acState.pendingSecond = null;
-      if (acLower === "1" || acLower === "yes") { return { text: acRespondIntent(acFirst, acText, acE), ranked: [] }; }
-      if (acLower === "2") { return { text: acRespondIntent(acSecond, acText, acE), ranked: [] }; }
+      if (acLower === "1" || acLower === "yes") { return { text: acRespondIntent(acFirst, acText, acE), ranked: [{ intent: acFirst, prob: 1 }] }; }
+      if (acLower === "2") { return { text: acRespondIntent(acSecond, acText, acE), ranked: [{ intent: acSecond, prob: 1 }] }; }
     }
-    if (acState.awaitingLevel && acE.level) { return { text: acRecommend(acE.level), ranked: [] }; }
-    if (acLower === "yes" && acState.lastProject) { return { text: acProjectText(acState.lastProject), ranked: [] }; }
+    if (acState.awaitingLevel && acE.level) { return { text: acRecommend(acE.level), ranked: [{ intent: "recommendation", prob: 1 }] }; }
+    if (acLower === "yes" && acState.lastProject) { return { text: acProjectText(acState.lastProject), ranked: [{ intent: "project_info", prob: 1 }] }; }
     if (acLower.indexOf("tell me more") !== -1 || acLower === "more") {
-      if (acState.lastConcept) { return { text: acConcepts[acState.lastConcept] + " Look for it in the project code linked from the showcase.", ranked: [] }; }
-      if (acState.lastProject) { return { text: acProjectText(acState.lastProject), ranked: [] }; }
+      if (acState.lastConcept) { return { text: acConcepts[acState.lastConcept] + " " + (acConceptMore[acState.lastConcept] || ""), ranked: [{ intent: "java_concept", prob: 1 }] }; }
+      if (acState.lastProject) { return { text: acProjectText(acState.lastProject), ranked: [{ intent: "project_info", prob: 1 }] }; }
     }
     if (acLower.indexOf("what about") === 0 && acE.project) {
       acState.lastProject = acE.project;
-      return { text: acProjectText(acE.project), ranked: [] };
+      return { text: acProjectText(acE.project), ranked: [{ intent: "project_info", prob: 1 }] };
     }
     var acKey = acTokenize(acText).join(" ");
-    if (acState.learned[acKey]) { return { text: acState.learned[acKey], ranked: [] }; }
+    if (acState.learned[acKey]) { return { text: acState.learned[acKey], ranked: [{ intent: "learned_recall", prob: 1 }] }; }
     var acAnyKnown = acTokenize(acText).some(function (acTok) { return acIdf[acTok] !== undefined; });
     if (!acAnyKnown) {
       acState.fallbacks++;
-      return { text: "I am not sure about that yet. Teach me with /teach " + acText + " => <your answer>.", ranked: [] };
+      return { text: "I am not sure about that yet. Teach me with /teach " + acText + " => <your answer>.", ranked: [{ intent: "fallback", prob: 1 }] };
     }
     var acRanked = acPredict(acText);
     if (acRanked[0].prob < 0.40 && acRanked.length > 1) {

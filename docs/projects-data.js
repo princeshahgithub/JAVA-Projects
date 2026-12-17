@@ -127,11 +127,11 @@
       name: "Social Media App",
       level: "Expert+",
       tier: 7,
-      status: "upcoming",
-      code: "",
-      demo: "",
-      description: "Planned finale of the twelve-project roadmap: users, posts, likes, comments, follows, feed generation, and notifications.",
-      tags: ["graphs", "feed ranking"]
+      status: "complete",
+      code: "P12_Social_Media_App.java",
+      demo: "social-media-app.html",
+      description: "Finale of the twelve-project roadmap: directed follow graph, posts with hashtags and mentions, likes, comments, shares, expiring stories, notifications, direct messages, search, trending hashtags, feed ranking from recency decay, engagement, affinity, and followed boost with explained scores, friend suggestions by mutual followers and BFS graph distance, block and mute, profanity filtering with a moderation queue, engagement analytics, and CSV persistence. Java core logic with a genuine React demo frontend and Three.js social graph; no Spring Boot backend or database claim.",
+      tags: ["follow graph", "feed ranking", "React demo", "Three.js graph"]
     }
   ];
   var jpdData = {
