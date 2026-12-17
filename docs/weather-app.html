@@ -28,6 +28,10 @@
   .alert { color: var(--amber); margin:4px 0; }
   .msg { color: var(--muted); min-height: 1.2em; }
   .fav { color: var(--green); }
+  .jrv-badge { display:flex; align-items:center; gap:14px; background:var(--card,#161b22); border:1px solid var(--border,#30363d); border-radius:12px; padding:8px 16px; margin:14px 0 0; }
+  #jrvBadgeCanvas { width:220px; height:84px; display:block; flex:none; }
+  .jrv-badge p { margin:0; color:var(--muted,#8b949e); font-size:.9rem; }
+  .jrv-badge strong { color:var(--text,#e6edf3); }
 </style>
 </head>
 <body>
@@ -35,6 +39,10 @@
   <h1>P7 · Weather App</h1>
   <p class="sub">Dashboard demo mirroring <code>P7_Weather_App.java</code>: city search, current conditions, 5-day forecast, unit toggle, compare, and favorites. Data shown is the same built-in sample dataset as the Java program, not live weather. The Java version can fetch live OpenWeatherMap data when <code>OPENWEATHER_API_KEY</code> is set.</p>
   <p><a href="index.html">Back to all projects</a> · <a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P7_Weather_App.java">View Java code</a></p>
+  <div class="jrv-badge">
+    <canvas id="jrvBadgeCanvas" data-rank="7" aria-label="Rank pillar 7 of 12 highlighted"></canvas>
+    <p><strong>Rank P7 of 12 &middot; Advanced</strong><br>Highlighted pillar among all twelve projects, P1 to P12. Taller and brighter means higher ranking. <a href="index.html">See the full 3D ranking</a></p>
+  </div>
 </header>
 <main>
   <section class="panel">
@@ -90,7 +98,7 @@
   var waCurrent = waCities[0];
   var waFavorites = [];
   function waEl(waId) { return document.getElementById(waId); }
-  function waTemp(waC) { return waImperial ? (waC * 9 / 5 + 32).toFixed(1) + " F" : waC.toFixed(1) + " C"; }
+  function waTemp(waC) { return waImperial ? (waC * 9 / 5 + 32).toFixed(1) + " \u00B0F" : waC.toFixed(1) + " \u00B0C"; }
   function waWind(waKmh) { return waImperial ? (waKmh * 0.621371).toFixed(1) + " mph" : waKmh.toFixed(1) + " km/h"; }
   function waCard(waLabel, waValue) {
     return "<div class=\"stat\"><div class=\"label\">" + waLabel + "</div><div class=\"value\">" + waValue + "</div></div>";
@@ -112,9 +120,9 @@
       waCard("Temperature", waTemp(waC.temp)) +
       waCard("Feels like", waTemp(waC.feels)) +
       waCard("Humidity", waC.humidity + "%") +
-      waCard("Pressure", waC.pressure + " hPa") +
+      waCard("Pressure", waImperial ? (waC.pressure * 0.02953).toFixed(2) + " inHg" : waC.pressure + " hPa") +
       waCard("Wind", waWind(waC.wind) + " " + waC.dir) +
-      waCard("Visibility", waC.vis.toFixed(1) + " km") +
+      waCard("Visibility", waImperial ? (waC.vis * 0.621371).toFixed(1) + " mi" : waC.vis.toFixed(1) + " km") +
       waCard("Sunrise", waC.sunrise) +
       waCard("Sunset", waC.sunset);
     var waAlerts = waAlertsFor(waC);
@@ -223,5 +231,7 @@
   waRender();
 })();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="rank-badge.js"></script>
 </body>
 </html>

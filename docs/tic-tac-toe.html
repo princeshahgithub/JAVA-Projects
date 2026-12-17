@@ -23,6 +23,10 @@
   button.action { background:#21262d; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px 14px; font-size:.95rem; cursor:pointer; }
   button.action:hover { border-color: var(--accent); }
   footer { color: var(--muted); font-size:.9rem; }
+  .jrv-badge { display:flex; align-items:center; gap:14px; background:var(--card,#161b22); border:1px solid var(--border,#30363d); border-radius:12px; padding:8px 16px; margin:14px 0 0; }
+  #jrvBadgeCanvas { width:220px; height:84px; display:block; flex:none; }
+  .jrv-badge p { margin:0; color:var(--muted,#8b949e); font-size:.9rem; }
+  .jrv-badge strong { color:var(--text,#e6edf3); }
 </style>
 </head>
 <body>
@@ -31,6 +35,10 @@
   <p class="sub">Playable demo mirroring the Java Swing program <code>P4_Tic_Tac_Toe_Game.java</code>: two players, X and O, win and draw detection.
   <a href="index.html">Back to all projects</a> ·
   <a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P4_Tic_Tac_Toe_Game.java">View Java code</a></p>
+  <div class="jrv-badge">
+    <canvas id="jrvBadgeCanvas" data-rank="4" aria-label="Rank pillar 4 of 12 highlighted"></canvas>
+    <p><strong>Rank P4 of 12 &middot; Intermediate</strong><br>Highlighted pillar among all twelve projects, P1 to P12. Taller and brighter means higher ranking. <a href="index.html">See the full 3D ranking</a></p>
+  </div>
 </header>
 <main>
   <p class="status" id="tttStatus">Player X to move.</p>
@@ -116,5 +124,7 @@
   tttRender(null);
 })();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="rank-badge.js"></script>
 </body>
 </html>

@@ -25,6 +25,10 @@
   ul { margin:8px 0; padding-left:18px; color:var(--muted); line-height:1.6; }
   .bill { white-space:pre-line; background:#0d1117; border:1px solid var(--border); border-radius:8px; padding:12px; min-height:80px; }
   footer { color: var(--muted); font-size:.9rem; }
+  .jrv-badge { display:flex; align-items:center; gap:14px; background:var(--card,#161b22); border:1px solid var(--border,#30363d); border-radius:12px; padding:8px 16px; margin:14px 0 0; }
+  #jrvBadgeCanvas { width:220px; height:84px; display:block; flex:none; }
+  .jrv-badge p { margin:0; color:var(--muted,#8b949e); font-size:.9rem; }
+  .jrv-badge strong { color:var(--text,#e6edf3); }
 </style>
 </head>
 <body>
@@ -34,6 +38,10 @@
   <a href="index.html">Back to all projects</a> ·
   <a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P5_Hospital_Management_System.java">View Java code</a></p>
   <p class="msg" id="hmMsg"></p>
+  <div class="jrv-badge">
+    <canvas id="jrvBadgeCanvas" data-rank="5" aria-label="Rank pillar 5 of 12 highlighted"></canvas>
+    <p><strong>Rank P5 of 12 &middot; Intermediate</strong><br>Highlighted pillar among all twelve projects, P1 to P12. Taller and brighter means higher ranking. <a href="index.html">See the full 3D ranking</a></p>
+  </div>
 </header>
 <main>
   <div class="layout">
@@ -347,5 +355,7 @@
   hmRender();
 })();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="rank-badge.js"></script>
 </body>
 </html>
