@@ -9,3 +9,4 @@ out/
 target/
 node_modules/
 hotel-data.csv
+chatbot-learned.csv

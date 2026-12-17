@@ -116,11 +116,11 @@
       name: "AI Chatbot",
       level: "Expert",
       tier: 6,
-      status: "upcoming",
-      code: "",
-      demo: "",
-      description: "Planned in the twelve-project roadmap: intent matching, tokenization, context, and trained responses.",
-      tags: ["NLP", "tokenization"]
+      status: "complete",
+      code: "P11_AI_Chatbot.java",
+      demo: "ai-chatbot.html",
+      description: "NLP pipeline with tokenization, stopword removal, stemming, and bigrams feeding TF-IDF features into a Multinomial Naive Bayes intent classifier trained on a built-in corpus, with entity extraction, sentiment scoring, dialogue context slots, low-confidence clarification, teachable fallback persisted to CSV, and held-out evaluation with precision, recall, and confusion pairs. Pure Java NLP and machine learning core; no TensorFlow or large language model.",
+      tags: ["NLP", "TF-IDF", "Naive Bayes", "dialogue context"]
     },
     {
       rank: 12,
