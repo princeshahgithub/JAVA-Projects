@@ -4,6 +4,8 @@ A collection of twelve Java projects growing from basic to expert level, built o
 
 Live showcase: https://princeshahgithub.github.io/JAVA-Projects/
 
+The showcase home page includes a Three.js 3D ranking visualization: all twelve projects as pillars in rank order, taller and brighter for higher levels, solid and glowing for completed projects and wireframe for upcoming ones, and each live demo carries a small rank badge showing its pillar among the twelve. Three.js loads from a pinned CDN; if the CDN or WebGL is unavailable, the visualization hides itself and the showcase and demos work as before.
+
 ## Projects
 
 | Project | Level | Description | Run |
