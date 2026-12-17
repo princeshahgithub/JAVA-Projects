@@ -142,7 +142,7 @@ vsCheck(vsIndex.includes("staticFallback") && vsIndex.includes("card-p1") &&
 vsCheck(!vsIndex.toLowerCase().includes("babel"), "index uses no in-browser Babel");
 
 ["tic-tac-toe.html", "hospital-management.html", "chat-application.html", "weather-app.html",
-    "ecommerce-system.html", "face-recognition-attendance.html"]
+    "ecommerce-system.html", "face-recognition-attendance.html", "hotel-booking-system.html"]
   .forEach(function (vsName) {
     const vsText = vsRead(path.join(vsDocs, vsName));
     const vsDataAt = vsText.indexOf("projects-data.js");

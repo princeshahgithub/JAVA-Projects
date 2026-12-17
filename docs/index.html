@@ -52,16 +52,16 @@
     <p class="sub">All twelve projects as pillars in rank order, P1 on the left to P12 on the right. Drag to orbit.</p>
     <canvas id="jrvHeroCanvas"></canvas>
     <p class="jrv-info" id="jrvHeroInfo">Hover or tap a pillar. Taller and brighter means higher ranking. Click a completed project to open it.</p>
-    <p class="jrv-legend">Ranking scale:<span class="sw" style="background:#3fb950"></span>Basic<span class="sw" style="background:#58a6ff"></span>Intermediate<span class="sw" style="background:#7c6cf0"></span>Advanced<span class="sw" style="background:#e05d8f"></span>Expert<span class="sw" style="background:#f0b429"></span>Expert+ &middot; Solid glowing pillars with orbs are complete (P1 to P9); wireframe pillars are upcoming (P10 to P12).</p>
+    <p class="jrv-legend">Ranking scale:<span class="sw" style="background:#3fb950"></span>Basic<span class="sw" style="background:#58a6ff"></span>Intermediate<span class="sw" style="background:#7c6cf0"></span>Advanced<span class="sw" style="background:#e05d8f"></span>Expert<span class="sw" style="background:#f0b429"></span>Expert+ &middot; Solid glowing pillars with orbs are complete (P1 to P10); wireframe pillars are upcoming (P11 to P12).</p>
   </section>
 </header>
 <main>
   <div id="showcaseRoot"></div>
   <div id="staticFallback">
   <div class="progress">
-  <strong>Progress: 9 of 12 projects</strong>
+  <strong>Progress: 10 of 12 projects</strong>
   <div class="bar" role="progressbar" aria-valuenow="9" aria-valuemin="0" aria-valuemax="12"><div></div></div>
-  <p class="sub">P1 to P9 are complete. P10 to P12 follow the original roadmap: hotel booking, AI chatbot, and social media.</p>
+  <p class="sub">P1 to P10 are complete. P11 to P12 follow the original roadmap: AI chatbot and social media.</p>
   </div>
   <div class="grid">
 <section class="card" id="card-p1"><span class="level">P1 · Basic</span><h2>To-Do List</h2><p>Menu-driven task list with add, view, remove, and update. Concepts: ArrayList, loops, validated input.</p><div class="links"><a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P1_To_Do_List.java">View Java code</a></div></section>
@@ -73,7 +73,7 @@
 <section class="card" id="card-p7"><span class="level">P7 · Advanced</span><h2>Weather App</h2><p>City search, current conditions, 5-day forecast, unit toggle, comparison, favorites, alerts, and statistics for ten cities on labeled sample data, with optional live OpenWeatherMap fetching. Concepts: interfaces, records, streams, HTTP client, JSON parsing.</p><div class="links"><a class="demo" href="weather-app.html">Live demo</a><a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P7_Weather_App.java">View Java code</a></div></section>
 <section class="card" id="card-p8"><span class="level">P8 · Advanced</span><h2>E-commerce System</h2><p>Catalog, cart, coupons, checkout with GST and delivery rules, orders, wishlist, reviews, and sales statistics. Concepts: domain modeling, collections, money math, layered design.</p><div class="links"><a class="demo" href="ecommerce-system.html">Live demo</a><a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P8_Ecommerce_System.java">View Java code</a></div></section>
 <section class="card" id="card-p9"><span class="level">P9 · Advanced+</span><h2>Face Recognition Attendance</h2><p>Face pattern enrollment with averaged templates, recognition by distance and cosine confidence, unknown rejection, attendance with late cutoff, and reports. Patterns stand in for face embeddings; no camera or OpenCV. Concepts: feature vectors, cosine similarity, threshold matching, reports.</p><div class="links"><a class="demo" href="face-recognition-attendance.html">Live demo</a><a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P9_Face_Recognition_Attendance.java">View Java code</a></div></section>
-<section class="card upcoming"><span class="level">Upcoming</span><h2>P10 Hotel Booking System</h2><p>Planned next in the twelve-project roadmap.</p></section>
+<section class="card" id="card-p10"><span class="level">P10 · Advanced+</span><h2>Hotel Booking System</h2><p>Rooms by type, date availability with correct overlap rules, seasonal and weekend pricing, reservations with modify, cancellation fees, and waitlist promotion, check-in and check-out, housekeeping, extra services, exact paise billing, and occupancy, ADR, and RevPAR reports. Data persists through a repository layer to a CSV file. Concepts: date logic, repository layer, file persistence, revenue reports.</p><div class="links"><a class="demo" href="hotel-booking-system.html">Live demo</a><a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P10_Hotel_Booking_System.java">View Java code</a></div></section>
 <section class="card upcoming"><span class="level">Upcoming</span><h2>P11 AI Chatbot</h2><p>Planned next in the twelve-project roadmap.</p></section>
 <section class="card upcoming"><span class="level">Upcoming</span><h2>P12 Social Media App</h2><p>Planned next in the twelve-project roadmap.</p></section>
   </div>
@@ -85,10 +85,10 @@
   <p>Demos are JavaScript recreations that mirror the Java programs so you can try them in the browser. The <code>.java</code> files in the repository are the real projects. Licensed under the MIT License.</p>
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="projects-data.js?v=6"></script>
-<script src="rank-badge.js?v=6"></script>
+<script src="projects-data.js?v=7"></script>
+<script src="rank-badge.js?v=7"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
-<script src="showcase-app.js?v=6"></script>
+<script src="showcase-app.js?v=7"></script>
 </body>
 </html>
