@@ -1,19 +1,17 @@
 "use strict";
 (function () {
-  var jrvProjects = [
-    { rank: 1, title: "To-Do List", level: "Basic", tier: 1, done: true, demo: "" },
-    { rank: 2, title: "Number Guessing Game", level: "Basic", tier: 1, done: true, demo: "" },
-    { rank: 3, title: "Temperature Converter", level: "Basic", tier: 1, done: true, demo: "" },
-    { rank: 4, title: "Tic-Tac-Toe Game", level: "Intermediate", tier: 2, done: true, demo: "tic-tac-toe.html" },
-    { rank: 5, title: "Hospital Management System", level: "Intermediate", tier: 2, done: true, demo: "hospital-management.html" },
-    { rank: 6, title: "Chat Application", level: "Intermediate+", tier: 3, done: true, demo: "chat-application.html" },
-    { rank: 7, title: "Weather App", level: "Advanced", tier: 4, done: true, demo: "weather-app.html" },
-    { rank: 8, title: "E-commerce System", level: "Advanced", tier: 4, done: false, demo: "" },
-    { rank: 9, title: "Face Recognition Attendance", level: "Advanced+", tier: 5, done: false, demo: "" },
-    { rank: 10, title: "Hotel Booking System", level: "Advanced+", tier: 5, done: false, demo: "" },
-    { rank: 11, title: "AI Chatbot", level: "Expert", tier: 6, done: false, demo: "" },
-    { rank: 12, title: "Social Media App", level: "Expert+", tier: 7, done: false, demo: "" }
-  ];
+  var jrvSource = (typeof window !== "undefined" && window.javaProjectsData &&
+    window.javaProjectsData.projects) || [];
+  var jrvProjects = jrvSource.map(function (jrvP) {
+    return {
+      rank: jrvP.rank,
+      title: jrvP.name,
+      level: jrvP.level,
+      tier: jrvP.tier,
+      done: jrvP.status === "complete",
+      demo: jrvP.demo || ""
+    };
+  });
   var jrvTierColors = [0x3fb950, 0x2ea8a0, 0x58a6ff, 0x7c6cf0, 0xb45fd6, 0xe05d8f, 0xf0b429];
   function jrvHeight(jrvP) { return 0.7 + jrvP.tier * 0.55 + (jrvP.rank % 3) * 0.08; }
   function jrvReducedMotion() {
@@ -172,6 +170,7 @@
     var jrvCanvas = document.getElementById("jrvHeroCanvas");
     var jrvWrap = document.getElementById("jrvHero");
     if (!jrvCanvas || !jrvWrap) { return; }
+    if (!jrvProjects.length) { jrvWrap.style.display = "none"; return; }
     var jrvOk = false;
     try { jrvOk = jrvRender(jrvCanvas, 0, false, document.getElementById("jrvHeroInfo")); } catch (jrvErr) { jrvOk = false; }
     if (!jrvOk) { jrvWrap.style.display = "none"; }
@@ -179,6 +178,7 @@
   function jrvInitBadge() {
     var jrvCanvas = document.getElementById("jrvBadgeCanvas");
     if (!jrvCanvas) { return; }
+    if (!jrvProjects.length) { jrvCanvas.style.display = "none"; return; }
     var jrvRank = parseInt(jrvCanvas.getAttribute("data-rank"), 10) || 0;
     var jrvOk = false;
     try { jrvOk = jrvRender(jrvCanvas, jrvRank, true, null); } catch (jrvErr) { jrvOk = false; }

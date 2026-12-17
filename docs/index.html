@@ -34,6 +34,11 @@
   .jrv-info { color:var(--text); min-height:1.4em; margin:8px 0 4px; font-weight:600; }
   .jrv-legend { color:var(--muted); font-size:.88rem; margin:4px 0 0; }
   .jrv-legend .sw { display:inline-block; width:10px; height:10px; border-radius:3px; margin:0 4px 0 10px; vertical-align:middle; }
+  .controls { display:flex; gap:12px; flex-wrap:wrap; margin:16px 0 8px; }
+  .controls input, .controls select { background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:10px 12px; font:inherit; }
+  .controls input { flex:1; min-width:220px; }
+  .tags { display:flex; gap:6px; flex-wrap:wrap; }
+  .tag { font-size:.72rem; padding:2px 8px; border-radius:999px; background:#21262d; color:var(--muted); }
 </style>
 </head>
 <body>
@@ -42,11 +47,6 @@
   <p class="sub">Twelve Java projects in increasing difficulty, from basic to expert, by
   <a href="https://github.com/princeshahgithub">Prince Shah</a>.
   Source code: <a href="https://github.com/princeshahgithub/JAVA-Projects">github.com/princeshahgithub/JAVA-Projects</a></p>
-  <div class="progress">
-  <strong>Progress: 7 of 12 projects</strong>
-  <div class="bar" role="progressbar" aria-valuenow="7" aria-valuemin="0" aria-valuemax="12"><div></div></div>
-  <p class="sub">P1 to P7 are complete. P8 to P12 follow the original roadmap: e-commerce, face recognition attendance, hotel booking, AI chatbot, and social media.</p>
-  </div>
   <section class="jrv-hero" id="jrvHero" aria-label="3D project ranking visualization">
     <h2>Project ranking in 3D</h2>
     <p class="sub">All twelve projects as pillars in rank order, P1 on the left to P12 on the right. Drag to orbit.</p>
@@ -56,6 +56,13 @@
   </section>
 </header>
 <main>
+  <div id="showcaseRoot"></div>
+  <div id="staticFallback">
+  <div class="progress">
+  <strong>Progress: 7 of 12 projects</strong>
+  <div class="bar" role="progressbar" aria-valuenow="7" aria-valuemin="0" aria-valuemax="12"><div></div></div>
+  <p class="sub">P1 to P7 are complete. P8 to P12 follow the original roadmap: e-commerce, face recognition attendance, hotel booking, AI chatbot, and social media.</p>
+  </div>
   <div class="grid">
 <section class="card" id="card-p1"><span class="level">P1 · Basic</span><h2>To-Do List</h2><p>Menu-driven task list with add, view, remove, and update. Concepts: ArrayList, loops, validated input.</p><div class="links"><a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P1_To_Do_List.java">View Java code</a></div></section>
 <section class="card" id="card-p2"><span class="level">P2 · Basic</span><h2>Number Guessing Game</h2><p>Guess a random number between 1 and 100 with too-high and too-low hints. Concepts: Random, loops, conditionals.</p><div class="links"><a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P2_Number_Guessing_Game.java">View Java code</a></div></section>
@@ -70,11 +77,18 @@
 <section class="card upcoming"><span class="level">Upcoming</span><h2>P11 AI Chatbot</h2><p>Planned next in the twelve-project roadmap.</p></section>
 <section class="card upcoming"><span class="level">Upcoming</span><h2>P12 Social Media App</h2><p>Planned next in the twelve-project roadmap.</p></section>
   </div>
+  <p class="sub">Static project list. With JavaScript and the React CDN available, this list is replaced by a searchable, filterable React view driven by the shared project data.</p>
+  </div>
+  <noscript><p class="sub">JavaScript is disabled, so the static project list above is shown. All project and demo links still work.</p></noscript>
 </main>
 <footer>
   <p>Demos are JavaScript recreations that mirror the Java programs so you can try them in the browser. The <code>.java</code> files in the repository are the real projects. Licensed under the MIT License.</p>
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="projects-data.js"></script>
 <script src="rank-badge.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="showcase-app.js"></script>
 </body>
 </html>
