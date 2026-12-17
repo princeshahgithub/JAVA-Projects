@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P5 Hospital Management System — Demo</title>
+<style>
+  :root { color-scheme: dark; --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --green:#3fb950; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  header, main, footer { max-width: 960px; margin: 0 auto; padding: 24px 20px; }
+  h1 { margin-bottom: 4px; font-size: 1.6rem; }
+  .sub { color: var(--muted); margin-top: 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { background:#21262d; padding:2px 6px; border-radius:6px; font-size:.88em; }
+  .layout { display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px; }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
+  .panel h2 { margin-top:0; font-size:1.05rem; }
+  label { display:block; color:var(--muted); font-size:.9rem; margin:10px 0 4px; }
+  input, select { width:100%; background:#0d1117; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:.95rem; }
+  button { background:#21262d; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px 14px; font-size:.95rem; cursor:pointer; margin-top:12px; }
+  button:hover { border-color: var(--accent); }
+  .msg { min-height:1.4em; color:var(--green); font-weight:600; }
+  ul { margin:8px 0; padding-left:18px; color:var(--muted); line-height:1.6; }
+  .bill { white-space:pre-line; background:#0d1117; border:1px solid var(--border); border-radius:8px; padding:12px; min-height:80px; }
+  footer { color: var(--muted); font-size:.9rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>P5 · Hospital Management System</h1>
+  <p class="sub">Playable demo mirroring the Java program <code>P5_Hospital_Management_System.java</code>: patient and doctor records, appointments, admission and discharge, and billing at Rs 1000 per ward day plus consultation fee.
+  <a href="index.html">Back to all projects</a> ·
+  <a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P5_Hospital_Management_System.java">View Java code</a></p>
+  <p class="msg" id="hmMsg"></p>
+</header>
+<main>
+  <div class="layout">
+    <section class="panel">
+      <h2>Patients</h2>
+      <ul id="hmPatients"></ul>
+      <label for="hmPatientId">Patient ID</label>
+      <input id="hmPatientId" type="number" placeholder="104">
+      <label for="hmPatientName">Name</label>
+      <input id="hmPatientName" type="text" placeholder="Sara Thomas">
+      <label for="hmPatientAge">Age</label>
+      <input id="hmPatientAge" type="number" placeholder="27">
+      <label for="hmPatientAilment">Ailment</label>
+      <input id="hmPatientAilment" type="text" placeholder="Fever">
+      <button id="hmAddPatient" type="button">Add patient</button>
+    </section>
+    <section class="panel">
+      <h2>Doctors</h2>
+      <ul id="hmDoctors"></ul>
+      <h2>Appointments</h2>
+      <ul id="hmAppointments"></ul>
+      <label for="hmApptPatient">Patient</label>
+      <select id="hmApptPatient"></select>
+      <label for="hmApptDoctor">Doctor</label>
+      <select id="hmApptDoctor"></select>
+      <label for="hmApptDate">Date</label>
+      <input id="hmApptDate" type="date">
+      <button id="hmBook" type="button">Book appointment</button>
+    </section>
+    <section class="panel">
+      <h2>Admission and Billing</h2>
+      <label for="hmWardPatient">Patient</label>
+      <select id="hmWardPatient"></select>
+      <label for="hmWardDays">Ward days</label>
+      <input id="hmWardDays" type="number" value="2" min="1">
+      <button id="hmAdmit" type="button">Admit</button>
+      <button id="hmDischarge" type="button">Discharge</button>
+      <label for="hmBillDoctor">Billing doctor</label>
+      <select id="hmBillDoctor"></select>
+      <button id="hmBillBtn" type="button">Generate bill</button>
+      <div class="bill" id="hmBill">No bill generated yet.</div>
+      <label for="hmSearch">Search patient or doctor</label>
+      <input id="hmSearch" type="text" placeholder="Rao">
+      <button id="hmSearchBtn" type="button">Search</button>
+      <ul id="hmResults"></ul>
+    </section>
+  </div>
+</main>
+<footer>
+  <p>This demo is a JavaScript recreation that mirrors the Java program so you can try it in the browser. The <code>.java</code> file in the repository is the real project. Licensed under the MIT License.</p>
+</footer>
+<script>
+"use strict";
+(function () {
+  var hmPatients = [
+    { id: 101, name: "Aarav Shah", age: 30, ailment: "Flu", admitted: false, days: 0 },
+    { id: 102, name: "Meera Patel", age: 45, ailment: "Diabetes", admitted: false, days: 0 },
+    { id: 103, name: "Kabir Singh", age: 62, ailment: "Heart checkup", admitted: false, days: 0 }
+  ];
+  var hmDoctors = [
+    { id: 201, name: "Dr. Rao", age: 50, spec: "Cardiology", fee: 500 },
+    { id: 202, name: "Dr. Iyer", age: 42, spec: "General Medicine", fee: 400 },
+    { id: 203, name: "Dr. Khan", age: 38, spec: "Orthopedics", fee: 600 }
+  ];
+  var hmAppointments = [];
+  function hmEl(id) { return document.getElementById(id); }
+  function hmMsg(text) { hmEl("hmMsg").textContent = text; }
+  function hmFindPatient(id) {
+    for (var i = 0; i < hmPatients.length; i++) {
+      if (hmPatients[i].id === id) { return hmPatients[i]; }
+    }
+    return null;
+  }
+  function hmFindDoctor(id) {
+    for (var i = 0; i < hmDoctors.length; i++) {
+      if (hmDoctors[i].id === id) { return hmDoctors[i]; }
+    }
+    return null;
+  }
+  function hmFillSelect(selectId, items, labelFn) {
+    var sel = hmEl(selectId);
+    var current = sel.value;
+    sel.innerHTML = "";
+    items.forEach(function (item) {
+      var opt = document.createElement("option");
+      opt.value = String(item.id);
+      opt.textContent = labelFn(item);
+      sel.appendChild(opt);
+    });
+    if (current) { sel.value = current; }
+  }
+  function hmRender() {
+    hmEl("hmPatients").innerHTML = hmPatients.map(function (p) {
+      return "<li>" + p.id + " | " + p.name + " | Age " + p.age + " | " + p.ailment +
+        " | " + (p.admitted ? "Admitted" : "Not admitted") + "</li>";
+    }).join("");
+    hmEl("hmDoctors").innerHTML = hmDoctors.map(function (d) {
+      return "<li>" + d.id + " | " + d.name + " | " + d.spec + " | Fee Rs " + d.fee.toFixed(2) + "</li>";
+    }).join("");
+    hmEl("hmAppointments").innerHTML = hmAppointments.length === 0
+      ? "<li>No appointments booked.</li>"
+      : hmAppointments.map(function (a) {
+          return "<li>" + a.date + " | " + a.patientName + " with " + a.doctorName + "</li>";
+        }).join("");
+    var patientLabel = function (p) { return p.id + " - " + p.name; };
+    var doctorLabel = function (d) { return d.id + " - " + d.name; };
+    hmFillSelect("hmApptPatient", hmPatients, patientLabel);
+    hmFillSelect("hmWardPatient", hmPatients, patientLabel);
+    hmFillSelect("hmApptDoctor", hmDoctors, doctorLabel);
+    hmFillSelect("hmBillDoctor", hmDoctors, doctorLabel);
+  }
+  hmEl("hmAddPatient").addEventListener("click", function () {
+    var id = parseInt(hmEl("hmPatientId").value, 10);
+    var patientName = hmEl("hmPatientName").value.trim();
+    var age = parseInt(hmEl("hmPatientAge").value, 10);
+    var ailment = hmEl("hmPatientAilment").value.trim();
+    if (!id || !patientName || isNaN(age) || age < 0 || age > 120 || !ailment) {
+      hmMsg("Fill every field with a valid age between 0 and 120.");
+      return;
+    }
+    if (hmFindPatient(id)) {
+      hmMsg("Patient ID " + id + " already exists.");
+      return;
+    }
+    hmPatients.push({ id: id, name: patientName, age: age, ailment: ailment, admitted: false, days: 0 });
+    hmRender();
+    hmMsg("Patient " + patientName + " added with ID " + id + ".");
+  });
+  hmEl("hmBook").addEventListener("click", function () {
+    var patient = hmFindPatient(parseInt(hmEl("hmApptPatient").value, 10));
+    var doctor = hmFindDoctor(parseInt(hmEl("hmApptDoctor").value, 10));
+    var date = hmEl("hmApptDate").value;
+    if (!patient || !doctor || !date) {
+      hmMsg("Choose a patient, doctor, and date.");
+      return;
+    }
+    for (var i = 0; i < hmAppointments.length; i++) {
+      if (hmAppointments[i].doctorId === doctor.id && hmAppointments[i].date === date) {
+        hmMsg(doctor.name + " already has an appointment on " + date + ".");
+        return;
+      }
+    }
+    hmAppointments.push({ patientId: patient.id, doctorId: doctor.id, date: date,
+      patientName: patient.name, doctorName: doctor.name });
+    hmRender();
+    hmMsg("Appointment booked: " + patient.name + " with " + doctor.name + " on " + date + ".");
+  });
+  hmEl("hmAdmit").addEventListener("click", function () {
+    var patient = hmFindPatient(parseInt(hmEl("hmWardPatient").value, 10));
+    var days = parseInt(hmEl("hmWardDays").value, 10);
+    if (!patient || !days || days <= 0) {
+      hmMsg("Choose a patient and positive ward days.");
+      return;
+    }
+    if (patient.admitted) {
+      hmMsg(patient.name + " is already admitted.");
+      return;
+    }
+    patient.admitted = true;
+    patient.days = days;
+    hmRender();
+    hmMsg(patient.name + " admitted for " + days + " day(s).");
+  });
+  hmEl("hmDischarge").addEventListener("click", function () {
+    var patient = hmFindPatient(parseInt(hmEl("hmWardPatient").value, 10));
+    if (!patient || !patient.admitted) {
+      hmMsg("That patient is not admitted.");
+      return;
+    }
+    patient.admitted = false;
+    hmRender();
+    hmMsg(patient.name + " discharged after " + patient.days + " day(s).");
+  });
+  hmEl("hmBillBtn").addEventListener("click", function () {
+    var patient = hmFindPatient(parseInt(hmEl("hmWardPatient").value, 10));
+    var doctor = hmFindDoctor(parseInt(hmEl("hmBillDoctor").value, 10));
+    if (!patient || !doctor) {
+      hmMsg("Choose a patient and doctor for the bill.");
+      return;
+    }
+    var days = patient.days > 0 ? patient.days : parseInt(hmEl("hmWardDays").value, 10) || 0;
+    var ward = days * 1000;
+    var total = doctor.fee + ward;
+    hmEl("hmBill").textContent =
+      "Bill for " + patient.name + " (ID " + patient.id + ")\n" +
+      "Doctor: " + doctor.name + " (" + doctor.spec + ")\n" +
+      "Consultation fee: Rs " + doctor.fee.toFixed(2) + "\n" +
+      "Ward charges: " + days + " day(s) x Rs 1000.00 = Rs " + ward.toFixed(2) + "\n" +
+      "Total amount: Rs " + total.toFixed(2);
+    hmMsg("Bill generated for " + patient.name + ".");
+  });
+  hmEl("hmSearchBtn").addEventListener("click", function () {
+    var query = hmEl("hmSearch").value.trim().toLowerCase();
+    var results = [];
+    hmPatients.forEach(function (p) {
+      if (String(p.id) === query || p.name.toLowerCase().indexOf(query) >= 0) {
+        results.push("Patient: " + p.id + " | " + p.name + " | " + p.ailment);
+      }
+    });
+    hmDoctors.forEach(function (d) {
+      if (String(d.id) === query || d.name.toLowerCase().indexOf(query) >= 0 ||
+          d.spec.toLowerCase().indexOf(query) >= 0) {
+        results.push("Doctor: " + d.id + " | " + d.name + " | " + d.spec);
+      }
+    });
+    hmEl("hmResults").innerHTML = results.length === 0
+      ? "<li>No records found.</li>"
+      : results.map(function (r) { return "<li>" + r + "</li>"; }).join("");
+  });
+  hmRender();
+})();
+</script>
+</body>
+</html>
