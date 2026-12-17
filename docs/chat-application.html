@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P6 Chat Application — Demo</title>
+<style>
+  :root { color-scheme: dark; --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --green:#3fb950; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  header, main, footer { max-width: 960px; margin: 0 auto; padding: 24px 20px; }
+  h1 { margin-bottom: 4px; font-size: 1.6rem; }
+  .sub { color: var(--muted); margin-top: 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { background:#21262d; padding:2px 6px; border-radius:6px; font-size:.88em; }
+  .layout { display:grid; grid-template-columns: 240px 1fr; gap:16px; }
+  @media (max-width: 640px) { .layout { grid-template-columns: 1fr; } }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
+  .panel h2 { margin-top:0; font-size:1.05rem; }
+  label { display:block; color:var(--muted); font-size:.9rem; margin:10px 0 4px; }
+  input { width:100%; background:#0d1117; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:.95rem; }
+  button { background:#21262d; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px 14px; font-size:.95rem; cursor:pointer; margin-top:12px; }
+  button:hover { border-color: var(--accent); }
+  button:disabled { opacity:.45; cursor:default; }
+  .msg { min-height:1.4em; color:var(--green); font-weight:600; }
+  ul { margin:8px 0; padding-left:18px; color:var(--muted); line-height:1.6; }
+  .chatLog { background:#0d1117; border:1px solid var(--border); border-radius:8px; padding:12px; height:340px; overflow-y:auto; line-height:1.7; font-size:.95rem; }
+  .chatLog .sys { color:var(--muted); }
+  .chatLog .pm { color:var(--accent); }
+  .chatLog .mine { color:var(--green); }
+  .sendRow { display:flex; gap:8px; margin-top:12px; }
+  .sendRow input { flex:1; }
+  .sendRow button { margin-top:0; }
+  footer { color: var(--muted); font-size:.9rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>P6 · Chat Application</h1>
+  <p class="sub">Simulated demo mirroring the Java program <code>P6_Chat_Application.java</code>: a socket server with a thread pool, unique usernames, broadcast messages, private messages with <code>/pm</code>, <code>/users</code>, <code>/help</code>, and <code>/quit</code>. In this browser version the other users are simulated; the Java program runs a real server and clients over sockets.
+  <a href="index.html">Back to all projects</a> ·
+  <a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P6_Chat_Application.java">View Java code</a></p>
+  <p class="msg" id="caMsg"></p>
+</header>
+<main>
+  <div class="layout">
+    <section class="panel">
+      <h2>Join chat</h2>
+      <label for="caUsername">Username</label>
+      <input id="caUsername" type="text" maxlength="20" placeholder="e.g. Prince">
+      <button id="caJoin" type="button">Join</button>
+      <button id="caLeave" type="button" disabled>Leave</button>
+      <h2 style="margin-top:20px">Online users</h2>
+      <ul id="caUsers"></ul>
+    </section>
+    <section class="panel">
+      <h2>Chat room</h2>
+      <div class="chatLog" id="caLog"></div>
+      <div class="sendRow">
+        <input id="caInput" type="text" placeholder="Type a message, /pm user text, /users, /help, /quit" disabled>
+        <button id="caSend" type="button" disabled>Send</button>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <p>This demo is a JavaScript recreation that mirrors the Java program so you can try it in the browser. The <code>.java</code> file in the repository is the real project. Licensed under the MIT License.</p>
+</footer>
+<script>
+"use strict";
+(function () {
+  var caBots = ["Asha", "Rohan", "Meera"];
+  var caReplies = [
+    "Nice to see you here.",
+    "That sounds good.",
+    "I am testing the chat server too.",
+    "Try /users to see who is online.",
+    "Private messages work with /pm.",
+    "Java sockets make this possible."
+  ];
+  var caMyName = null;
+  var caReplyIndex = 0;
+  var caMsgEl = document.getElementById("caMsg");
+  var caLogEl = document.getElementById("caLog");
+  var caUsersEl = document.getElementById("caUsers");
+  var caUsernameEl = document.getElementById("caUsername");
+  var caInputEl = document.getElementById("caInput");
+  var caJoinEl = document.getElementById("caJoin");
+  var caLeaveEl = document.getElementById("caLeave");
+  var caSendEl = document.getElementById("caSend");
+
+  function caEscape(text) {
+    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function caAddLine(text, cssClass) {
+    var caLine = document.createElement("div");
+    if (cssClass) {
+      caLine.className = cssClass;
+    }
+    caLine.innerHTML = caEscape(text);
+    caLogEl.appendChild(caLine);
+    caLogEl.scrollTop = caLogEl.scrollHeight;
+  }
+
+  function caRenderUsers() {
+    var caNames = caBots.slice();
+    if (caMyName) {
+      caNames.push(caMyName);
+    }
+    caNames.sort();
+    caUsersEl.innerHTML = "";
+    caNames.forEach(function (caUserName) {
+      var caItem = document.createElement("li");
+      caItem.textContent = caUserName + (caUserName === caMyName ? " (you)" : "");
+      caUsersEl.appendChild(caItem);
+    });
+  }
+
+  function caValidUsername(caCandidate) {
+    return /^[A-Za-z0-9_-]{1,20}$/.test(caCandidate);
+  }
+
+  function caBotReply() {
+    var caBot = caBots[caReplyIndex % caBots.length];
+    var caText = caReplies[caReplyIndex % caReplies.length];
+    caReplyIndex += 1;
+    setTimeout(function () {
+      if (caMyName) {
+        caAddLine(caBot + ": " + caText, "");
+      }
+    }, 700);
+  }
+
+  function caJoin() {
+    var caCandidate = caUsernameEl.value.trim();
+    if (!caValidUsername(caCandidate)) {
+      caMsgEl.textContent = "Username must be 1-20 letters, digits, underscore, or hyphen.";
+      return;
+    }
+    if (caBots.indexOf(caCandidate) !== -1) {
+      caMsgEl.textContent = "That username is already taken. Try another.";
+      return;
+    }
+    caMyName = caCandidate;
+    caMsgEl.textContent = "Joined as " + caMyName + ".";
+    caAddLine("[System] Welcome, " + caMyName + ". Type /help for commands.", "sys");
+    caAddLine("[System] " + caMyName + " joined the chat.", "sys");
+    caJoinEl.disabled = true;
+    caUsernameEl.disabled = true;
+    caLeaveEl.disabled = false;
+    caInputEl.disabled = false;
+    caSendEl.disabled = false;
+    caRenderUsers();
+    caBotReply();
+  }
+
+  function caLeave() {
+    if (!caMyName) {
+      return;
+    }
+    caAddLine("[System] " + caMyName + " left the chat.", "sys");
+    caMsgEl.textContent = "You left the chat.";
+    caMyName = null;
+    caJoinEl.disabled = false;
+    caUsernameEl.disabled = false;
+    caLeaveEl.disabled = true;
+    caInputEl.disabled = true;
+    caSendEl.disabled = true;
+    caRenderUsers();
+  }
+
+  function caSend() {
+    var caText = caInputEl.value.trim();
+    if (!caMyName || caText === "") {
+      return;
+    }
+    caInputEl.value = "";
+    if (caText === "/quit") {
+      caLeave();
+      return;
+    }
+    if (caText === "/help") {
+      caAddLine("[System] Commands: /pm <user> <message>, /users, /help, /quit", "sys");
+      return;
+    }
+    if (caText === "/users") {
+      var caNames = caBots.concat([caMyName]).sort();
+      caAddLine("[System] Online (" + caNames.length + "): " + caNames.join(", "), "sys");
+      return;
+    }
+    if (caText.indexOf("/pm ") === 0) {
+      var caParts = caText.split(" ");
+      if (caParts.length < 3) {
+        caAddLine("[System] Usage: /pm <user> <message>", "sys");
+        return;
+      }
+      var caTarget = caParts[1];
+      var caBody = caParts.slice(2).join(" ");
+      if (caTarget === caMyName) {
+        caAddLine("[System] You cannot send a private message to yourself.", "sys");
+        return;
+      }
+      if (caBots.indexOf(caTarget) === -1) {
+        caAddLine("[System] User " + caTarget + " is not online.", "sys");
+        return;
+      }
+      caAddLine("[PM to " + caTarget + "] " + caBody, "pm");
+      setTimeout(function () {
+        if (caMyName) {
+          caAddLine("[PM from " + caTarget + "] Got your message.", "pm");
+        }
+      }, 700);
+      return;
+    }
+    if (caText.charAt(0) === "/") {
+      caAddLine("[System] Unknown command. Type /help for commands.", "sys");
+      return;
+    }
+    caAddLine(caMyName + ": " + caText, "mine");
+    caBotReply();
+  }
+
+  caJoinEl.addEventListener("click", caJoin);
+  caLeaveEl.addEventListener("click", caLeave);
+  caSendEl.addEventListener("click", caSend);
+  caUsernameEl.addEventListener("keydown", function (caKeyEvent) {
+    if (caKeyEvent.key === "Enter") {
+      caJoin();
+    }
+  });
+  caInputEl.addEventListener("keydown", function (caKeyEvent) {
+    if (caKeyEvent.key === "Enter") {
+      caSend();
+    }
+  });
+  caRenderUsers();
+  caAddLine("[System] Asha, Rohan, and Meera are online. Join to start chatting.", "sys");
+})();
+</script>
+</body>
+</html>

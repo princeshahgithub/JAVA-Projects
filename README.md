@@ -1,6 +1,6 @@
 # JAVA-Projects
 
-A collection of twelve Java projects growing from basic to expert level, built one project at a time. Currently 5 of 12 projects are complete, following the original roadmap.
+A collection of twelve Java projects growing from basic to expert level, built one project at a time. Currently 6 of 12 projects are complete, following the original roadmap.
 
 Live showcase: https://princeshahgithub.github.io/JAVA-Projects/
 
@@ -13,8 +13,9 @@ Live showcase: https://princeshahgithub.github.io/JAVA-Projects/
 | [P3 Temperature Converter](P3_Temperature_Converter.java) | Basic | Convert between Celsius, Fahrenheit, and Kelvin with absolute-zero validation | `javac P3_Temperature_Converter.java && java P3_Temperature_Converter` |
 | [P4 Tic-Tac-Toe Game](P4_Tic_Tac_Toe_Game.java) | Intermediate | Two-player Tic-Tac-Toe with a Swing graphical interface. [Live demo](https://princeshahgithub.github.io/JAVA-Projects/tic-tac-toe.html) | `javac P4_Tic_Tac_Toe_Game.java && java P4_Tic_Tac_Toe_Game` |
 | [P5 Hospital Management System](P5_Hospital_Management_System.java) | Intermediate | Patient, doctor, and staff records with blood group, phone, and condition, patient add/update/delete, appointments, admission, discharge, billing, and a dashboard, using OOP and collections. Console by default, Swing GUI dashboard with the gui argument. [Live demo](https://princeshahgithub.github.io/JAVA-Projects/hospital-management.html) | `javac P5_Hospital_Management_System.java && java P5_Hospital_Management_System` or `java P5_Hospital_Management_System gui` |
+| [P6 Chat Application](P6_Chat_Application.java) | Intermediate+ | Client-server chat over Java sockets with a thread pool server, unique usernames, broadcast messages, private messages with `/pm`, `/users`, `/help`, `/quit`, join and leave notices, and timestamped chat logging. [Live demo](https://princeshahgithub.github.io/JAVA-Projects/chat-application.html) | `javac P6_Chat_Application.java && java P6_Chat_Application server` then in other terminals `java P6_Chat_Application client` |
 
-P4 opens a graphical window, so it needs a desktop environment with a display. The other projects run in the terminal. Live demos are JavaScript recreations that mirror the Java programs; the `.java` files are the real projects.
+P4 opens a graphical window, so it needs a desktop environment with a display. The other projects run in the terminal. P6 needs one terminal for the server and one terminal per client; clients connect to localhost port 12345 by default, or pass a host and port: `java P6_Chat_Application client <host> <port>`. Chat commands: `/pm <user> <message>`, `/users`, `/help`, `/quit`. Live demos are JavaScript recreations that mirror the Java programs; the `.java` files are the real projects.
 
 ## Getting Started
 
@@ -39,7 +40,6 @@ java P5_Hospital_Management_System gui
 
 Remaining projects from the original plan, in order:
 
-- P6 Chat Application with Java sockets
 - P7 Weather App
 - P8 E-commerce System
 - P9 Face Recognition Attendance System
