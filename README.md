@@ -1,6 +1,6 @@
 # JAVA-Projects
 
-A collection of twelve Java projects growing from basic to expert level, built one project at a time. Currently 8 of 12 projects are complete, following the original roadmap.
+A collection of twelve Java projects growing from basic to expert level, built one project at a time. Currently 9 of 12 projects are complete, following the original roadmap.
 
 Live showcase: https://princeshahgithub.github.io/JAVA-Projects/
 
@@ -13,9 +13,9 @@ The site is hosted on GitHub Pages, which serves static files only, so there is 
 - `docs/projects-data.js` is the single source of truth for all twelve projects: rank, name, level, status, code and demo links, description, and tech tags. The showcase, the Three.js ranking, and every demo rank badge read from it.
 - The showcase renders with React 18 and ReactDOM production builds loaded from a pinned CDN, written with `React.createElement` so no in-browser Babel or build pipeline is needed. It provides project search plus level and status filters and the progress bar. If the React CDN is unavailable or JavaScript is disabled, a static project list with the same links remains on the page, so the showcase never goes blank.
 - Three.js, also pinned on a CDN, draws the 3D ranking hero and the per-demo rank badges, with the fallback described above.
-- The five live demos keep their own vanilla JavaScript logic and load the shared project data for their rank badges.
+- The six live demos keep their own vanilla JavaScript logic and load the shared project data for their rank badges.
 - Node.js is used only as local validation tooling, never as a server. With Node 18 or newer, run `node tools/validate-site.js` (or `npm run validate`) to check the shared data integrity, that code and demo links resolve to real files, and that the site files carry no comments, emojis, or browser-global name collisions. The validator has zero dependencies.
-- Local JavaScript assets are referenced with a version query string (for example `rank-badge.js?v=4`) so browsers fetch fresh code instead of serving a cached copy after an update. Whenever any file under `docs/` ending in `.js` changes, bump that version number in every HTML file that loads it; the validator enforces that local scripts stay versioned.
+- Local JavaScript assets are referenced with a version query string (for example `rank-badge.js?v=5`) so browsers fetch fresh code instead of serving a cached copy after an update. Whenever any file under `docs/` ending in `.js` changes, bump that version number in every HTML file that loads it; the validator enforces that local scripts stay versioned.
 
 ## Projects
 
@@ -29,10 +29,13 @@ The site is hosted on GitHub Pages, which serves static files only, so there is 
 | [P6 Chat Application](P6_Chat_Application.java) | Intermediate+ | Client-server chat over Java sockets with a thread pool server, unique usernames, broadcast messages, private messages with `/pm`, `/users`, `/help`, `/quit`, join and leave notices, and timestamped chat logging. [Live demo](https://princeshahgithub.github.io/JAVA-Projects/chat-application.html) | `javac P6_Chat_Application.java && java P6_Chat_Application server` then in other terminals `java P6_Chat_Application client` |
 | [P7 Weather App](P7_Weather_App.java) | Advanced | City search with partial matches, current conditions, 5-day forecast, Celsius/Fahrenheit and km/h/mph toggle, city comparison, favorites, weather alerts, and dataset statistics for ten cities. Runs on clearly labeled built-in sample data by default; set `OPENWEATHER_API_KEY` to fetch live OpenWeatherMap data with sample fallback. Concepts: interfaces, records, streams, HTTP client, JSON parsing. [Live demo](https://princeshahgithub.github.io/JAVA-Projects/weather-app.html) | `javac P7_Weather_App.java && java P7_Weather_App` |
 | [P8 E-commerce System](P8_Ecommerce_System.java) | Advanced | Catalog of 15 products with search, category filter, and sorting, cart with quantity updates, coupons (WELCOME10, SAVE500, FEST20), checkout invoice with 18 percent GST after discount and Rs 79 delivery free at Rs 999 or more, order history, cancellation with stock restore, wishlist, reviews, admin add/restock, and sales statistics. Money is tracked in paise for exact two-decimal totals. [Live demo](https://princeshahgithub.github.io/JAVA-Projects/ecommerce-system.html) | `javac P8_Ecommerce_System.java && java P8_Ecommerce_System` or `java P8_Ecommerce_System selftest` |
+| [P9 Face Recognition Attendance](P9_Face_Recognition_Attendance.java) | Advanced+ | Enroll people with 16-dimension face patterns and averaged sample templates, recognize simulated scans using Euclidean distance and cosine-similarity confidence against an adjustable threshold, reject unknown faces, mark attendance once per day with a 09:30 late cutoff, and view daily, monthly, department, and CSV reports plus recognition accuracy statistics. [Live demo](https://princeshahgithub.github.io/JAVA-Projects/face-recognition-attendance.html) | `javac P9_Face_Recognition_Attendance.java && java P9_Face_Recognition_Attendance` or `java P9_Face_Recognition_Attendance selftest` |
 
 P4 opens a graphical window, so it needs a desktop environment with a display. The other projects run in the terminal. P6 needs one terminal for the server and one terminal per client; clients connect to localhost port 12345 by default, or pass a host and port: `java P6_Chat_Application client <host> <port>`. Chat commands: `/pm <user> <message>`, `/users`, `/help`, `/quit`. P7 runs on a built-in sample dataset for ten cities and says so in the program; it is not live weather. To fetch live data from OpenWeatherMap instead, set an API key before running: `export OPENWEATHER_API_KEY=your_key_here` then `java P7_Weather_App`. If the live fetch fails, P7 falls back to the sample data with a clear message. Live demos are JavaScript recreations that mirror the Java programs; the `.java` files are the real projects.
 
 P8 note on scope: the original roadmap named Spring Boot and Hibernate for the e-commerce project. This repository builds the real e-commerce core logic self-contained in one Java file with layered classes (catalog repository, cart, coupon rules, checkout service, orders, inventory), and does not claim to use Spring Boot, Hibernate, a database, or a payment gateway. The same domain model could sit behind a Spring Boot and Hibernate layer later. Run `java P8_Ecommerce_System selftest` to verify the cart, coupon, GST, delivery, stock, and cancellation math.
+
+P9 note on scope: the original roadmap named OpenCV and JavaCV for face recognition. This repository has no camera or native dependencies, so the program builds the real recognition pipeline on 16-dimension face-pattern feature vectors that stand in for extracted face embeddings: enrollment with averaged templates, distance and cosine matching, confidence thresholding, unknown rejection, and attendance reporting. It does not claim to use a camera, OpenCV, or JavaCV. Run `java P9_Face_Recognition_Attendance selftest` to verify exact-match, noisy-match, unknown-rejection, duplicate-prevention, late, and percentage logic.
 
 ## Getting Started
 
@@ -57,7 +60,6 @@ java P5_Hospital_Management_System gui
 
 Remaining projects from the original plan, in order:
 
-- P9 Face Recognition Attendance System
 - P10 Hotel Booking System
 - P11 AI Chatbot
 - P12 Social Media App

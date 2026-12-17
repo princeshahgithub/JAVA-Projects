@@ -94,11 +94,11 @@
       name: "Face Recognition Attendance",
       level: "Advanced+",
       tier: 5,
-      status: "upcoming",
-      code: "",
-      demo: "",
-      description: "Planned in the twelve-project roadmap: face pattern enrollment, matching, attendance, and reports.",
-      tags: ["pattern matching", "reports"]
+      status: "complete",
+      code: "P9_Face_Recognition_Attendance.java",
+      demo: "face-recognition-attendance.html",
+      description: "Enroll 16-dimension face patterns with averaged sample templates, recognize simulated scans by Euclidean distance and cosine confidence against a threshold, reject unknown faces, mark attendance once per day with late cutoff, and produce daily, monthly, department, and CSV reports. Patterns stand in for face embeddings; no camera or OpenCV.",
+      tags: ["feature vectors", "cosine similarity", "threshold matching", "reports"]
     },
     {
       rank: 10,
