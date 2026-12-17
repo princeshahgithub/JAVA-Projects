@@ -1,33 +1,40 @@
 # JAVA-Projects
-From Basic To Advance Level Projects
-Java Projects Repository  
 
-![GitHub stars](https://img.shields.io/github/stars/princeshahgithub/Java-Projects?style=social)
-![GitHub forks](https://img.shields.io/github/forks/princeshahgithub/Java-Projects?style=social)
-![GitHub issues](https://img.shields.io/github/issues/princeshahgithub/Java-Projects)
-![GitHub pull requests](https://img.shields.io/github/issues-pr/princeshahgithub/Java-Projects)
-![GitHub license](https://img.shields.io/github/license/princeshahgithub/Java-Projects)
+A collection of Java projects growing from basic to expert level, built one project at a time. Currently 4 of 10 projects are complete, and the collection is expanding.
 
-Overview  
-This repository contains Java projects ranging from beginner to advanced levels. These projects implement **OOP concepts, Java Swing, JavaFX, JDBC, Spring Boot, Machine Learning, and more**.
+## Projects
 
-Project List  
+| Project | Level | Description | Run |
+| --- | --- | --- | --- |
+| [P1 To-Do List](P1_To_Do_List.java) | Basic | Menu-driven task list with add, view, remove, and update, using `ArrayList` | `javac P1_To_Do_List.java && java P1_To_Do_List` |
+| [P2 Number Guessing Game](P2_Number_Guessing_Game.java) | Basic | Guess a random number between 1 and 100 with too-high and too-low hints | `javac P2_Number_Guessing_Game.java && java P2_Number_Guessing_Game` |
+| [P3 Temperature Converter](P3_Temperature_Converter.java) | Basic | Convert between Celsius, Fahrenheit, and Kelvin with absolute-zero validation | `javac P3_Temperature_Converter.java && java P3_Temperature_Converter` |
+| [P4 Tic-Tac-Toe Game](P4_Tic_Tac_Toe_Game.java) | Intermediate | Two-player Tic-Tac-Toe with a Swing graphical interface | `javac P4_Tic_Tac_Toe_Game.java && java P4_Tic_Tac_Toe_Game` |
 
-🟢 Basic Java Projects  
-1️⃣ To-Do List Application – Store tasks using ArrayList, update and remove tasks dynamically.  
-2️⃣ Number Guessing Game – Generate a random number and let the user guess it.  
-3️⃣ Temperature Converter – Convert between Celsius, Fahrenheit, and Kelvin.  
+P4 opens a graphical window, so it needs a desktop environment with a display. P1 to P3 run in the terminal.
 
-🔵 Intermediate Java Projects  
-4️⃣ Hospital Management System – Maintain patient, doctor, and staff records.
-5️⃣ Chat Application – Build a simple client-server chat using Java Sockets.  
-6️⃣ Tic-Tac-Toe Game – Implement in GUI or console-based version.  
-7️⃣ Weather App – Fetch live weather data using API calls (e.g., OpenWeatherMap).  
+## Getting Started
 
-🟣 Advanced Java Projects  
-8️⃣ E-commerce Website – Develop a Spring Boot & Hibernate application for online shopping.  
-9️⃣ Face Recognition Attendance System – Use OpenCV & JavaCV for real-time facial detection.  
-🔟 Hotel Booking System – Integrate JDBC & MySQL for database management.  
-1️⃣1️⃣ AI Chatbot – Build an NLP chatbot using Java & TensorFlow. 
-1️⃣2️⃣ Social Media App – Create a basic social networking site with Spring Boot & ReactJS.
+You need a Java Development Kit (JDK) 17 or newer. Check your version:
 
+```bash
+java -version
+javac -version
+```
+
+Clone the repository and run any project:
+
+```bash
+git clone https://github.com/princeshahgithub/JAVA-Projects.git
+cd JAVA-Projects
+javac P1_To_Do_List.java
+java P1_To_Do_List
+```
+
+## Roadmap
+
+Projects P5 to P10 are planned next, in increasing difficulty, covering object-oriented design, collections and generics, file handling, and more advanced Java concepts. Each project is added through its own pull request.
+
+## License
+
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
