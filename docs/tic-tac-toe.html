@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P4 Tic-Tac-Toe Game — Demo</title>
+<style>
+  :root { color-scheme: dark; --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --green:#3fb950; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  header, main, footer { max-width: 720px; margin: 0 auto; padding: 24px 20px; }
+  h1 { margin-bottom: 4px; font-size: 1.6rem; }
+  .sub { color: var(--muted); margin-top: 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { background:#21262d; padding:2px 6px; border-radius:6px; font-size:.88em; }
+  .board { display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; max-width:360px; margin:20px 0; }
+  .cell { aspect-ratio: 1 / 1; font-size:2.6rem; font-weight:700; background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:12px; cursor:pointer; }
+  .cell:hover { border-color: var(--accent); }
+  .cell.win { border-color: var(--green); color: var(--green); }
+  .status { font-size:1.1rem; font-weight:600; min-height:1.4em; }
+  .score { color: var(--muted); }
+  button.action { background:#21262d; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px 14px; font-size:.95rem; cursor:pointer; }
+  button.action:hover { border-color: var(--accent); }
+  footer { color: var(--muted); font-size:.9rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>P4 · Tic-Tac-Toe Game</h1>
+  <p class="sub">Playable demo mirroring the Java Swing program <code>P4_Tic_Tac_Toe_Game.java</code>: two players, X and O, win and draw detection.
+  <a href="index.html">Back to all projects</a> ·
+  <a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P4_Tic_Tac_Toe_Game.java">View Java code</a></p>
+</header>
+<main>
+  <p class="status" id="tttStatus">Player X to move.</p>
+  <div class="board" id="tttBoard"></div>
+  <p class="score" id="tttScore">Score: X 0 · O 0 · Draws 0</p>
+  <button class="action" id="tttReset" type="button">New round</button>
+  <button class="action" id="tttClearScore" type="button">Reset score</button>
+</main>
+<footer>
+  <p>This demo is a JavaScript recreation that mirrors the Java program so you can play in the browser. The <code>.java</code> file in the repository is the real project. Licensed under the MIT License.</p>
+</footer>
+<script>
+"use strict";
+(function () {
+  var tttCells = ["", "", "", "", "", "", "", "", ""];
+  var tttTurn = "X";
+  var tttOver = false;
+  var tttScoreX = 0;
+  var tttScoreO = 0;
+  var tttDraws = 0;
+  var tttLines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  function tttEl(id) { return document.getElementById(id); }
+  function tttWinner() {
+    for (var i = 0; i < tttLines.length; i++) {
+      var line = tttLines[i];
+      var a = tttCells[line[0]];
+      if (a !== "" && a === tttCells[line[1]] && a === tttCells[line[2]]) {
+        return { mark: a, line: line };
+      }
+    }
+    return null;
+  }
+  function tttRender(winLine) {
+    var board = tttEl("tttBoard");
+    board.innerHTML = "";
+    tttCells.forEach(function (mark, index) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "cell" + (winLine && winLine.indexOf(index) >= 0 ? " win" : "");
+      button.textContent = mark;
+      button.setAttribute("aria-label", "Cell " + (index + 1));
+      button.addEventListener("click", function () { tttPlay(index); });
+      board.appendChild(button);
+    });
+    tttEl("tttScore").textContent =
+      "Score: X " + tttScoreX + " · O " + tttScoreO + " · Draws " + tttDraws;
+  }
+  function tttPlay(index) {
+    if (tttOver || tttCells[index] !== "") { return; }
+    tttCells[index] = tttTurn;
+    var result = tttWinner();
+    if (result) {
+      tttOver = true;
+      if (result.mark === "X") { tttScoreX++; } else { tttScoreO++; }
+      tttEl("tttStatus").textContent = "Player " + result.mark + " wins.";
+      tttRender(result.line);
+      return;
+    }
+    if (tttCells.indexOf("") < 0) {
+      tttOver = true;
+      tttDraws++;
+      tttEl("tttStatus").textContent = "The game is a draw.";
+      tttRender(null);
+      return;
+    }
+    tttTurn = tttTurn === "X" ? "O" : "X";
+    tttEl("tttStatus").textContent = "Player " + tttTurn + " to move.";
+    tttRender(null);
+  }
+  tttEl("tttReset").addEventListener("click", function () {
+    tttCells = ["", "", "", "", "", "", "", "", ""];
+    tttTurn = "X";
+    tttOver = false;
+    tttEl("tttStatus").textContent = "Player X to move.";
+    tttRender(null);
+  });
+  tttEl("tttClearScore").addEventListener("click", function () {
+    tttScoreX = 0;
+    tttScoreO = 0;
+    tttDraws = 0;
+    tttRender(null);
+  });
+  tttRender(null);
+})();
+</script>
+</body>
+</html>

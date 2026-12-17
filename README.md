@@ -1,6 +1,8 @@
 # JAVA-Projects
 
-A collection of Java projects growing from basic to expert level, built one project at a time. Currently 4 of 10 projects are complete, and the collection is expanding.
+A collection of twelve Java projects growing from basic to expert level, built one project at a time. Currently 5 of 12 projects are complete, following the original roadmap.
+
+Live showcase: https://princeshahgithub.github.io/JAVA-Projects/
 
 ## Projects
 
@@ -9,9 +11,10 @@ A collection of Java projects growing from basic to expert level, built one proj
 | [P1 To-Do List](P1_To_Do_List.java) | Basic | Menu-driven task list with add, view, remove, and update, using `ArrayList` | `javac P1_To_Do_List.java && java P1_To_Do_List` |
 | [P2 Number Guessing Game](P2_Number_Guessing_Game.java) | Basic | Guess a random number between 1 and 100 with too-high and too-low hints | `javac P2_Number_Guessing_Game.java && java P2_Number_Guessing_Game` |
 | [P3 Temperature Converter](P3_Temperature_Converter.java) | Basic | Convert between Celsius, Fahrenheit, and Kelvin with absolute-zero validation | `javac P3_Temperature_Converter.java && java P3_Temperature_Converter` |
-| [P4 Tic-Tac-Toe Game](P4_Tic_Tac_Toe_Game.java) | Intermediate | Two-player Tic-Tac-Toe with a Swing graphical interface | `javac P4_Tic_Tac_Toe_Game.java && java P4_Tic_Tac_Toe_Game` |
+| [P4 Tic-Tac-Toe Game](P4_Tic_Tac_Toe_Game.java) | Intermediate | Two-player Tic-Tac-Toe with a Swing graphical interface. [Live demo](https://princeshahgithub.github.io/JAVA-Projects/tic-tac-toe.html) | `javac P4_Tic_Tac_Toe_Game.java && java P4_Tic_Tac_Toe_Game` |
+| [P5 Hospital Management System](P5_Hospital_Management_System.java) | Intermediate | Patient, doctor, and staff records with blood group, phone, and condition, patient add/update/delete, appointments, admission, discharge, billing, and a dashboard, using OOP and collections. Console by default, Swing GUI dashboard with the gui argument. [Live demo](https://princeshahgithub.github.io/JAVA-Projects/hospital-management.html) | `javac P5_Hospital_Management_System.java && java P5_Hospital_Management_System` or `java P5_Hospital_Management_System gui` |
 
-P4 opens a graphical window, so it needs a desktop environment with a display. P1 to P3 run in the terminal.
+P4 opens a graphical window, so it needs a desktop environment with a display. The other projects run in the terminal. Live demos are JavaScript recreations that mirror the Java programs; the `.java` files are the real projects.
 
 ## Getting Started
 
@@ -27,13 +30,24 @@ Clone the repository and run any project:
 ```bash
 git clone https://github.com/princeshahgithub/JAVA-Projects.git
 cd JAVA-Projects
-javac P1_To_Do_List.java
-java P1_To_Do_List
+javac P5_Hospital_Management_System.java
+java P5_Hospital_Management_System
+java P5_Hospital_Management_System gui
 ```
 
 ## Roadmap
 
-Projects P5 to P10 are planned next, in increasing difficulty, covering object-oriented design, collections and generics, file handling, and more advanced Java concepts. Each project is added through its own pull request.
+Remaining projects from the original plan, in order:
+
+- P6 Chat Application with Java sockets
+- P7 Weather App
+- P8 E-commerce System
+- P9 Face Recognition Attendance System
+- P10 Hotel Booking System
+- P11 AI Chatbot
+- P12 Social Media App
+
+Each project is added through its own pull request, in increasing difficulty, with a showcase card and a playable demo.
 
 ## License
 
