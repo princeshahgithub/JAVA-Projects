@@ -6,6 +6,16 @@ Live showcase: https://princeshahgithub.github.io/JAVA-Projects/
 
 The showcase home page includes a Three.js 3D ranking visualization: all twelve projects as pillars in rank order, taller and brighter for higher levels, solid and glowing for completed projects and wireframe for upcoming ones, and each live demo carries a small rank badge showing its pillar among the twelve. Three.js loads from a pinned CDN; if the CDN or WebGL is unavailable, the visualization hides itself and the showcase and demos work as before.
 
+## Web showcase stack
+
+The site is hosted on GitHub Pages, which serves static files only, so there is no Node server and no build step in production. The precise stack is:
+
+- `docs/projects-data.js` is the single source of truth for all twelve projects: rank, name, level, status, code and demo links, description, and tech tags. The showcase, the Three.js ranking, and every demo rank badge read from it.
+- The showcase renders with React 18 and ReactDOM production builds loaded from a pinned CDN, written with `React.createElement` so no in-browser Babel or build pipeline is needed. It provides project search plus level and status filters and the progress bar. If the React CDN is unavailable or JavaScript is disabled, a static project list with the same links remains on the page, so the showcase never goes blank.
+- Three.js, also pinned on a CDN, draws the 3D ranking hero and the per-demo rank badges, with the fallback described above.
+- The four live demos keep their own vanilla JavaScript logic and load the shared project data for their rank badges.
+- Node.js is used only as local validation tooling, never as a server. With Node 18 or newer, run `node tools/validate-site.js` (or `npm run validate`) to check the shared data integrity, that code and demo links resolve to real files, and that the site files carry no comments, emojis, or browser-global name collisions. The validator has zero dependencies.
+
 ## Projects
 
 | Project | Level | Description | Run |

@@ -1,0 +1,12 @@
+{
+  "description": "Twelve Java projects from basic to expert, with a static React and Three.js showcase on GitHub Pages. Node is used only for site validation tooling.",
+  "engines": {
+    "node": ">=18"
+  },
+  "name": "java-projects",
+  "private": true,
+  "scripts": {
+    "validate": "node tools/validate-site.js"
+  },
+  "version": "1.0.0"
+}

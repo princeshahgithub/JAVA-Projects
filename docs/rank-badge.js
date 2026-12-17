@@ -1,19 +1,17 @@
 "use strict";
 (function () {
-  var jrvProjects = [
-    { rank: 1, title: "To-Do List", level: "Basic", tier: 1, done: true, demo: "" },
-    { rank: 2, title: "Number Guessing Game", level: "Basic", tier: 1, done: true, demo: "" },
-    { rank: 3, title: "Temperature Converter", level: "Basic", tier: 1, done: true, demo: "" },
-    { rank: 4, title: "Tic-Tac-Toe Game", level: "Intermediate", tier: 2, done: true, demo: "tic-tac-toe.html" },
-    { rank: 5, title: "Hospital Management System", level: "Intermediate", tier: 2, done: true, demo: "hospital-management.html" },
-    { rank: 6, title: "Chat Application", level: "Intermediate+", tier: 3, done: true, demo: "chat-application.html" },
-    { rank: 7, title: "Weather App", level: "Advanced", tier: 4, done: true, demo: "weather-app.html" },
-    { rank: 8, title: "E-commerce System", level: "Advanced", tier: 4, done: false, demo: "" },
-    { rank: 9, title: "Face Recognition Attendance", level: "Advanced+", tier: 5, done: false, demo: "" },
-    { rank: 10, title: "Hotel Booking System", level: "Advanced+", tier: 5, done: false, demo: "" },
-    { rank: 11, title: "AI Chatbot", level: "Expert", tier: 6, done: false, demo: "" },
-    { rank: 12, title: "Social Media App", level: "Expert+", tier: 7, done: false, demo: "" }
-  ];
+  var jrvSource = (typeof window !== "undefined" && window.javaProjectsData &&
+    window.javaProjectsData.projects) || [];
+  var jrvProjects = jrvSource.map(function (jrvP) {
+    return {
+      rank: jrvP.rank,
+      title: jrvP.name,
+      level: jrvP.level,
+      tier: jrvP.tier,
+      done: jrvP.status === "complete",
+      demo: jrvP.demo || ""
+    };
+  });
   var jrvTierColors = [0x3fb950, 0x2ea8a0, 0x58a6ff, 0x7c6cf0, 0xb45fd6, 0xe05d8f, 0xf0b429];
   function jrvHeight(jrvP) { return 0.7 + jrvP.tier * 0.55 + (jrvP.rank % 3) * 0.08; }
   function jrvReducedMotion() {
@@ -41,11 +39,22 @@
           metalness: 0.15
         });
       }
-      var jrvMesh = new THREE.Mesh(new THREE.BoxGeometry(0.62, jrvH, 0.62), jrvMat);
+      var jrvW = jrvMini ? 0.62 : 0.74;
+      var jrvMesh = new THREE.Mesh(new THREE.BoxGeometry(jrvW, jrvH, jrvW), jrvMat);
       jrvMesh.position.set((jrvI - 5.5) * 0.95, jrvH / 2, 0);
       jrvMesh.userData.jrvProject = jrvP;
       jrvGroup.add(jrvMesh);
       jrvMeshes.push(jrvMesh);
+      if (!jrvMini) {
+        var jrvHit = new THREE.Mesh(
+          new THREE.BoxGeometry(0.94, jrvH + 0.7, 0.94),
+          new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
+        );
+        jrvHit.position.set((jrvI - 5.5) * 0.95, (jrvH + 0.7) / 2, 0);
+        jrvHit.userData.jrvProject = jrvP;
+        jrvGroup.add(jrvHit);
+        jrvMeshes.push(jrvHit);
+      }
       if (jrvP.done) {
         var jrvOrb = new THREE.Mesh(
           new THREE.SphereGeometry(jrvIsHighlight ? 0.24 : 0.16, 20, 20),
@@ -81,14 +90,24 @@
     if (!jrvRenderer || !jrvRenderer.domElement) { return false; }
     var jrvBuilt = jrvBuildScene(jrvHighlightRank, jrvMini);
     var jrvCamera = new THREE.PerspectiveCamera(42, 2, 0.1, 100);
-    var jrvTheta = 0.35;
+    var jrvTheta = jrvMini ? 0.35 : 0;
     var jrvPhi = 1.08;
-    var jrvRadius = jrvMini ? 13.5 : 15.5;
+    var jrvRadius = jrvMini ? 13.5 : 12;
     var jrvDragging = false;
     var jrvMoved = 0;
     var jrvLastX = 0;
     var jrvLastY = 0;
     var jrvAutoRotate = !jrvReducedMotion();
+    var jrvSwingPhase = 0;
+    var jrvUserTheta = 0;
+    var jrvPauseUntil = 0;
+    var jrvLastFrameAt = 0;
+    function jrvNow() {
+      return (window.performance && typeof window.performance.now === "function") ? window.performance.now() : Date.now();
+    }
+    function jrvPauseMotion(jrvMs) {
+      jrvPauseUntil = Math.max(jrvPauseUntil, jrvNow() + jrvMs);
+    }
     function jrvResize() {
       var jrvW = jrvCanvas.clientWidth || 600;
       var jrvH = jrvCanvas.clientHeight || 260;
@@ -96,6 +115,10 @@
       jrvRenderer.setSize(jrvW, jrvH, false);
       jrvCamera.aspect = jrvW / jrvH;
       jrvCamera.updateProjectionMatrix();
+      if (!jrvMini) {
+        var jrvFit = 7.6 / (Math.tan(21 * Math.PI / 180) * jrvCamera.aspect);
+        jrvRadius = Math.max(11, Math.min(19, jrvFit));
+      }
     }
     function jrvPlaceCamera() {
       jrvCamera.position.set(
@@ -106,6 +129,9 @@
       jrvCamera.lookAt(0, 1.9, 0);
     }
     function jrvPick(jrvClientX, jrvClientY) {
+      jrvPlaceCamera();
+      if (typeof jrvCamera.updateMatrixWorld === "function") { jrvCamera.updateMatrixWorld(); }
+      if (typeof jrvBuilt.group.updateMatrixWorld === "function") { jrvBuilt.group.updateMatrixWorld(true); }
       var jrvRect = jrvCanvas.getBoundingClientRect();
       var jrvPointer = new THREE.Vector2(
         ((jrvClientX - jrvRect.left) / jrvRect.width) * 2 - 1,
@@ -126,26 +152,35 @@
         (jrvP.done ? (jrvP.demo ? "Complete, click to open the live demo" : "Complete, click to jump to its card") : "Upcoming in the roadmap");
     }
     if (!jrvMini) {
+      jrvCanvas.addEventListener("pointerenter", function () { jrvPauseMotion(3500); });
       jrvCanvas.addEventListener("pointerdown", function (jrvEv) {
         jrvDragging = true; jrvMoved = 0; jrvLastX = jrvEv.clientX; jrvLastY = jrvEv.clientY;
+        jrvPauseMotion(3500);
       });
       window.addEventListener("pointerup", function (jrvEv) {
-        if (jrvDragging && jrvMoved < 6) {
-          var jrvP = jrvPick(jrvEv.clientX, jrvEv.clientY);
-          if (jrvP && jrvP.done && jrvP.demo) { window.location.href = jrvP.demo; }
-          else if (jrvP && jrvP.done) {
-            var jrvCard = document.getElementById("card-p" + jrvP.rank);
-            if (jrvCard) { jrvCard.scrollIntoView({ behavior: jrvReducedMotion() ? "auto" : "smooth", block: "center" }); }
+        if (jrvDragging) {
+          jrvPauseMotion(3500);
+          var jrvRect = jrvCanvas.getBoundingClientRect();
+          var jrvInside = jrvEv.clientX >= jrvRect.left && jrvEv.clientX <= jrvRect.right &&
+            jrvEv.clientY >= jrvRect.top && jrvEv.clientY <= jrvRect.bottom;
+          if (jrvMoved < 8 && jrvInside) {
+            var jrvP = jrvPick(jrvEv.clientX, jrvEv.clientY);
+            if (jrvP && jrvP.done && jrvP.demo) { window.location.href = jrvP.demo; }
+            else if (jrvP && jrvP.done) {
+              var jrvCard = document.getElementById("card-p" + jrvP.rank);
+              if (jrvCard) { jrvCard.scrollIntoView({ behavior: jrvReducedMotion() ? "auto" : "smooth", block: "center" }); }
+            }
           }
         }
         jrvDragging = false;
       });
       jrvCanvas.addEventListener("pointermove", function (jrvEv) {
+        jrvPauseMotion(3500);
         if (jrvDragging) {
           var jrvDx = jrvEv.clientX - jrvLastX;
           var jrvDy = jrvEv.clientY - jrvLastY;
           jrvMoved += Math.abs(jrvDx) + Math.abs(jrvDy);
-          jrvTheta -= jrvDx * 0.008;
+          jrvUserTheta = Math.max(-0.9, Math.min(0.9, jrvUserTheta - jrvDx * 0.008));
           jrvPhi = Math.max(0.55, Math.min(1.45, jrvPhi - jrvDy * 0.005));
           jrvLastX = jrvEv.clientX; jrvLastY = jrvEv.clientY;
         } else {
@@ -159,7 +194,24 @@
     var jrvClock = 0;
     function jrvFrame() {
       jrvClock += 1;
-      if (jrvAutoRotate && !jrvDragging) { jrvTheta += jrvMini ? 0.0016 : 0.0022; }
+      var jrvNowMs = jrvNow();
+      var jrvDt = jrvLastFrameAt ? Math.min(100, jrvNowMs - jrvLastFrameAt) : 16;
+      jrvLastFrameAt = jrvNowMs;
+      if (jrvMini) {
+        if (jrvAutoRotate && !jrvDragging) { jrvTheta += 0.0016; }
+      } else if (!jrvAutoRotate) {
+        jrvTheta = 0;
+        jrvUserTheta = 0;
+        jrvPhi = 1.08;
+      } else if (jrvDragging || jrvNowMs < jrvPauseUntil) {
+        jrvTheta = 0.35 * Math.sin(jrvSwingPhase) + jrvUserTheta;
+      } else {
+        jrvSwingPhase += jrvDt * (2 * Math.PI / 14000);
+        jrvUserTheta += (0 - jrvUserTheta) * Math.min(1, jrvDt * 0.0015);
+        if (Math.abs(jrvUserTheta) < 0.001) { jrvUserTheta = 0; }
+        jrvPhi += (1.08 - jrvPhi) * Math.min(1, jrvDt * 0.0015);
+        jrvTheta = 0.35 * Math.sin(jrvSwingPhase) + jrvUserTheta;
+      }
       jrvBuilt.group.position.y = jrvReducedMotion() ? 0 : Math.sin(jrvClock * 0.02) * 0.05;
       jrvPlaceCamera();
       jrvRenderer.render(jrvBuilt.scene, jrvCamera);
@@ -172,6 +224,7 @@
     var jrvCanvas = document.getElementById("jrvHeroCanvas");
     var jrvWrap = document.getElementById("jrvHero");
     if (!jrvCanvas || !jrvWrap) { return; }
+    if (!jrvProjects.length) { jrvWrap.style.display = "none"; return; }
     var jrvOk = false;
     try { jrvOk = jrvRender(jrvCanvas, 0, false, document.getElementById("jrvHeroInfo")); } catch (jrvErr) { jrvOk = false; }
     if (!jrvOk) { jrvWrap.style.display = "none"; }
@@ -179,6 +232,7 @@
   function jrvInitBadge() {
     var jrvCanvas = document.getElementById("jrvBadgeCanvas");
     if (!jrvCanvas) { return; }
+    if (!jrvProjects.length) { jrvCanvas.style.display = "none"; return; }
     var jrvRank = parseInt(jrvCanvas.getAttribute("data-rank"), 10) || 0;
     var jrvOk = false;
     try { jrvOk = jrvRender(jrvCanvas, jrvRank, true, null); } catch (jrvErr) { jrvOk = false; }
