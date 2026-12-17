@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P11 AI Chatbot — Demo</title>
+<style>
+  :root { color-scheme: dark; --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --green:#3fb950; --amber:#d29922; --purple:#7c6cf0; --pink:#e05d8f; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  header, main, footer { max-width:1180px; margin:0 auto; padding:24px 20px; }
+  h1 { margin-bottom:4px; }
+  .sub { color:var(--muted); margin-top:0; }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  code { background:#21262d; padding:2px 6px; border-radius:6px; font-size:.85em; }
+  footer { color:var(--muted); font-size:.9rem; }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin:16px 0; }
+  .layout { display:grid; grid-template-columns: 3fr 2fr; gap:16px; align-items:start; }
+  @media (max-width: 880px) { .layout { grid-template-columns:1fr; } }
+  .jrv-badge { display:flex; align-items:center; gap:14px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:8px 16px; margin:14px 0 0; }
+  #jrvBadgeCanvas { width:220px; height:84px; display:block; flex:none; }
+  .jrv-badge p { margin:0; color:var(--muted); font-size:.9rem; }
+  .jrv-badge strong { color:var(--text); }
+  #acLog { height:380px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding:4px; }
+  .acmsg { max-width:85%; padding:9px 12px; border-radius:12px; line-height:1.45; }
+  .acuser { align-self:flex-end; background:#1f3a5f; }
+  .acbot { align-self:flex-start; background:#21262d; }
+  .acrow { display:flex; gap:10px; margin-top:12px; }
+  input, button { font:inherit; padding:9px 12px; border-radius:8px; border:1px solid var(--border); background:#21262d; color:var(--text); }
+  #acInput { flex:1; }
+  button { cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  .acchip { display:inline-block; padding:3px 9px; margin:2px; border-radius:999px; border:1px solid var(--border); background:#21262d; font-size:.82rem; cursor:pointer; }
+  .acbar-row { display:flex; align-items:center; gap:8px; margin:5px 0; font-size:.88rem; }
+  .acbar-label { width:130px; color:var(--muted); }
+  .acbar-track { flex:1; height:12px; background:#21262d; border-radius:6px; overflow:hidden; }
+  .acbar { height:100%; background:var(--purple); border-radius:6px; }
+  .acbar-val { width:56px; text-align:right; }
+  .acmem p { margin:5px 0; display:flex; justify-content:space-between; gap:10px; }
+  .acmem span { color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>P11 · AI Chatbot</h1>
+  <p class="sub">Chat demo mirroring <code>P11_AI_Chatbot.java</code>: an NLP pipeline with tokenization, stopword removal, stemming, and bigrams feeds TF-IDF features into a Multinomial Naive Bayes intent classifier trained on a built-in corpus, with entity extraction, sentiment scoring, dialogue context slots, clarification on low confidence, and a teachable fallback. Honest scope: a trained intent classifier plus dialogue manager in pure Java and JavaScript. No TensorFlow, no large language model, no network. Learned answers stay in this page; the Java program persists them to <code>chatbot-learned.csv</code>.</p>
+  <p><a href="index.html">Back to all projects</a> · <a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P11_AI_Chatbot.java">View Java code</a></p>
+  <div class="jrv-badge">
+    <canvas id="jrvBadgeCanvas" data-rank="11" aria-label="Rank pillar 11 of 12 highlighted"></canvas>
+    <p><strong>Rank P11 of 12 &middot; Expert</strong><br>Highlighted pillar among all twelve projects, P1 to P12. Taller and brighter means higher ranking. <a href="index.html">See the full 3D ranking</a></p>
+  </div>
+</header>
+<main>
+  <div class="layout">
+    <section class="panel">
+      <h2>Chat</h2>
+      <div id="acLog" aria-live="polite"></div>
+      <div class="acrow">
+        <input id="acInput" type="text" placeholder="Ask about Java, projects P1 to P12, or type /help" aria-label="Chat message">
+        <button id="acSend" type="button">Send</button>
+      </div>
+      <p class="sub" style="margin-top:12px">Try:</p>
+      <div id="acPrompts"></div>
+    </section>
+    <div>
+      <section class="panel">
+        <h2>Intent confidence</h2>
+        <div id="acBars"><p class="sub">Send a message to see the classifier ranking.</p></div>
+        <div id="acChips"></div>
+      </section>
+      <section class="panel acmem">
+        <h2>Context memory</h2>
+        <div id="acMemory"></div>
+      </section>
+      <section class="panel">
+        <h2>Teach the fallback</h2>
+        <p class="sub">When the bot does not know, teach it here or type <code>/teach question =&gt; answer</code> in chat.</p>
+        <div class="acrow"><input id="acTeachQ" type="text" placeholder="Question" aria-label="Teach question" style="flex:1"></div>
+        <div class="acrow"><input id="acTeachA" type="text" placeholder="Answer" aria-label="Teach answer" style="flex:1"><button id="acTeachBtn" type="button">Teach</button></div>
+        <p id="acTeachMsg" class="sub"></p>
+      </section>
+      <section class="panel">
+        <h2>Evaluation</h2>
+        <div id="acEval"></div>
+      </section>
+    </div>
+  </div>
+</main>
+<footer>JavaScript recreation of the Java program classifier and dialogue logic, trained in your browser on the same style of corpus. MIT License.</footer>
+<script src="projects-data.js?v=9"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="rank-badge.js?v=9"></script>
+<script>
+"use strict";
+(function () {
+  var acStop = {};
+  "a an the to of for me i you please can could do does is are in on and or my it this that with about tell give show what how why when which".split(" ").forEach(function (acW) { acStop[acW] = true; });
+  var acSentiment = { good:1, great:1, awesome:1, excellent:1, love:1, happy:1, nice:1, cool:1, amazing:1, best:1, thanks:1, thank:1, bad:-1, terrible:-1, awful:-1, hate:-1, sad:-1, angry:-1, worst:-1, boring:-1, stupid:-1, broken:-1, fail:-1 };
+  var acConcepts = {
+    oop: "OOP organizes code around objects that bundle state and behavior: encapsulation, inheritance, polymorphism, abstraction.",
+    inheritance: "Inheritance lets a class reuse and extend another with extends. P5 uses it: Patient, Doctor, and Staff extend Person.",
+    polymorphism: "Polymorphism lets one reference type behave differently at runtime through method overriding.",
+    encapsulation: "Encapsulation hides fields behind private access and exposes controlled methods.",
+    abstraction: "Abstraction shows what an object does and hides how, using abstract classes and interfaces.",
+    exception: "Exceptions separate error handling from normal flow with try, catch, and finally.",
+    thread: "A thread is an independent path of execution. P6 uses a thread pool per chat client.",
+    collection: "Collections store groups: ArrayList ordered, HashMap key lookup, HashSet uniqueness.",
+    interface: "An interface declares behavior without implementation, keeping code loosely coupled.",
+    generics: "Generics add compile-time type safety, so List of String rejects other types.",
+    stream: "Streams process collections with filter, map, and collect pipelines.",
+    lambda: "A lambda is a compact anonymous function for functional interfaces.",
+    jvm: "The JVM runs bytecode anywhere, with garbage collection and just-in-time compilation."
+  };
+  var acProjects = [
+    ["To-Do List", "Basic", "menu-driven task list with ArrayList CRUD", "complete"],
+    ["Number Guessing Game", "Basic", "guess 1 to 100 with hints and replay", "complete"],
+    ["Temperature Converter", "Basic", "Celsius, Fahrenheit, Kelvin with absolute-zero checks", "complete"],
+    ["Tic-Tac-Toe Game", "Intermediate", "two-player Swing GUI with win detection", "complete"],
+    ["Hospital Management System", "Intermediate", "patients, doctors, appointments, billing, dashboard, Swing GUI", "complete"],
+    ["Chat Application", "Intermediate+", "socket client-server chat, threads, private messages", "complete"],
+    ["Weather App", "Advanced", "city search, forecasts, alerts, labeled sample data", "complete"],
+    ["E-commerce System", "Advanced", "catalog, cart, coupons, GST checkout, orders", "complete"],
+    ["Face Recognition Attendance", "Advanced+", "synthetic faces, 128-dimension embeddings, calibration, liveness", "complete"],
+    ["Hotel Booking System", "Advanced+", "dynamic pricing, revenue forecast, loyalty, 3D building demo", "complete"],
+    ["AI Chatbot", "Expert", "TF-IDF, Naive Bayes intents, dialogue context, teachable fallback", "complete"],
+    ["Social Media App", "Expert+", "users, posts, likes, follows, feed generation", "upcoming"]
+  ];
+  var acCorpus = [
+    ["greeting", "hello", "hi there", "hey", "good morning", "good evening", "hello chatbot", "hi how are you", "hey friend", "greetings", "hello there bot"],
+    ["goodbye", "goodbye", "bye", "see you later", "good night", "bye bye", "see you soon", "i am leaving", "farewell", "talk later", "exit chat"],
+    ["help", "help", "what can you do", "show commands", "how do i use this", "list features", "help me", "options menu", "what commands exist", "guide me", "capabilities"],
+    ["java_concept", "explain inheritance in java", "what is polymorphism", "define encapsulation", "how do threads work", "explain collections", "what is an interface", "generics explained", "lambda expressions", "streams in java", "exception handling", "what is oop", "abstraction concept"],
+    ["project_info", "tell me about project p8", "what is p5 hospital", "describe p10 hotel booking", "details of p9 face recognition", "project p3 temperature", "what does p6 chat do", "info about p12 social media", "explain p7 weather app", "p11 chatbot project details", "show p1 todo list"],
+    ["recommendation", "which project should i learn next", "recommend a project for beginner", "suggest next project advanced", "what should i build after basics", "project recommendation expert level", "learning path suggestion", "which project suits intermediate", "recommend something to practice", "next step in roadmap", "suggest a challenging project"],
+    ["weather", "how is the weather today", "will it rain tomorrow", "weather forecast please", "is it hot outside", "temperature today", "sunny or cloudy", "weather in mumbai", "rain prediction", "climate today", "forecast for weekend"],
+    ["joke", "tell me a joke", "make me laugh", "funny joke please", "another joke", "joke about java", "say something funny", "humor me", "crack a joke", "funny line", "entertain me"],
+    ["thanks", "thank you", "thanks a lot", "that was helpful thanks", "appreciate it", "great thanks", "thank you so much", "thanks bot", "helpful answer thanks", "many thanks", "grateful"],
+    ["memory_name", "my name is prince", "what is my name", "remember my name", "i am called alex", "do you know my name", "call me sam", "my name please", "who am i", "name memory check", "remember me"],
+    ["time_date", "what time is it", "current date today", "tell me the time", "what day is today", "date and time now", "clock time please", "today date", "current time", "day of week", "timestamp now"],
+    ["calculate", "calculate 12 plus 8", "what is 45 divided by 9", "compute 7 times 6", "solve 100 minus 37", "calculate (3+4)*5", "math 15 percent of 200", "add numbers 22 and 18", "multiply 9 by 9", "evaluate expression 2+3*4", "arithmetic sum"]
+  ];
+  var acHeldOut = [
+    ["greeting", "hello bot good to see you"], ["greeting", "hi friend how goes it"], ["greeting", "hey there"],
+    ["goodbye", "bye for now see you"], ["goodbye", "goodbye friend"], ["goodbye", "leaving now farewell"],
+    ["help", "show me your features"], ["help", "commands list please"], ["help", "how can you help me"],
+    ["java_concept", "explain polymorphism with example"], ["java_concept", "what are java threads"], ["java_concept", "inheritance meaning in java"],
+    ["project_info", "describe project p10"], ["project_info", "what is the p8 ecommerce project"], ["project_info", "details about p9"],
+    ["recommendation", "suggest a project for advanced learner"], ["recommendation", "which project next for beginner"], ["recommendation", "recommend my next build"],
+    ["weather", "forecast for tomorrow rain"], ["weather", "how hot is it today weather"], ["weather", "weather update please"],
+    ["joke", "tell a funny joke"], ["joke", "make me laugh with humor"], ["joke", "another funny one"],
+    ["thanks", "thank you very much"], ["thanks", "thanks that helped"], ["thanks", "appreciate your help thanks"],
+    ["memory_name", "what name did i tell you"], ["memory_name", "remember what my name is"], ["memory_name", "who am i again"],
+    ["time_date", "tell current time"], ["time_date", "what is today date"], ["time_date", "day and time now"],
+    ["calculate", "calculate 6 times 7"], ["calculate", "what is 90 divided by 10"], ["calculate", "compute 25 plus 17"]
+  ];
+  function acStem(acWord) {
+    var acW = acWord;
+    if (acW.length > 4 && acW.slice(-3) === "ies") { acW = acW.slice(0, -3) + "y"; }
+    else if (acW.length > 5 && acW.slice(-3) === "ing") {
+      acW = acW.slice(0, -3);
+      if (acW.length > 3 && acW.charAt(acW.length - 1) === acW.charAt(acW.length - 2)) { acW = acW.slice(0, -1); }
+    } else if (acW.length > 4 && acW.slice(-2) === "ed") { acW = acW.slice(0, -2); }
+    else if (acW.length > 4 && acW.slice(-2) === "es") { acW = acW.slice(0, -2); }
+    else if (acW.length > 3 && acW.slice(-1) === "s" && acW.slice(-2) !== "ss") { acW = acW.slice(0, -1); }
+    return acW;
+  }
+  function acTokenize(acText) {
+    var acOut = [];
+    acText.toLowerCase().split(/[^a-z0-9]+/).forEach(function (acRaw) {
+      if (acRaw && !acStop[acRaw]) { acOut.push(acStem(acRaw)); }
+    });
+    return acOut;
+  }
+  function acFeatures(acText) {
+    var acTokens = acTokenize(acText);
+    var acFeats = acTokens.slice();
+    for (var acI = 0; acI + 1 < acTokens.length; acI++) { acFeats.push(acTokens[acI] + "_" + acTokens[acI + 1]); }
+    return acFeats;
+  }
+  var acTraining = [];
+  acCorpus.forEach(function (acRow) {
+    for (var acI = 1; acI < acRow.length; acI++) { acTraining.push({ intent: acRow[0], text: acRow[acI] }); }
+  });
+  var acIdf = {}, acTotals = {}, acClassTotals = {}, acClassCounts = {}, acVocab = 0;
+  function acTrain() {
+    acIdf = {}; acTotals = {}; acClassTotals = {}; acClassCounts = {};
+    var acDf = {}, acDocs = [];
+    acTraining.forEach(function (acEx) {
+      var acFeats = acFeatures(acEx.text);
+      acDocs.push(acFeats);
+      var acSeen = {};
+      acFeats.forEach(function (acF) { if (!acSeen[acF]) { acSeen[acF] = true; acDf[acF] = (acDf[acF] || 0) + 1; } });
+      acClassCounts[acEx.intent] = (acClassCounts[acEx.intent] || 0) + 1;
+    });
+    Object.keys(acDf).forEach(function (acF) { acIdf[acF] = Math.log((1 + acTraining.length) / (1 + acDf[acF])) + 1; });
+    acVocab = Object.keys(acIdf).length;
+    acTraining.forEach(function (acEx, acIdx) {
+      if (!acTotals[acEx.intent]) { acTotals[acEx.intent] = {}; }
+      acDocs[acIdx].forEach(function (acF) {
+        var acW = acIdf[acF] || 1;
+        acTotals[acEx.intent][acF] = (acTotals[acEx.intent][acF] || 0) + acW;
+        acClassTotals[acEx.intent] = (acClassTotals[acEx.intent] || 0) + acW;
+      });
+    });
+  }
+  function acPredict(acText) {
+    var acCounts = {};
+    acFeatures(acText).forEach(function (acF) {
+      var acW = acIdf[acF] !== undefined ? acIdf[acF] : Math.log(1 + acTraining.length) + 1;
+      acCounts[acF] = (acCounts[acF] || 0) + acW;
+    });
+    var acScores = {}, acAlpha = 0.1;
+    Object.keys(acClassCounts).forEach(function (acIntent) {
+      var acScore = Math.log(acClassCounts[acIntent] / acTraining.length);
+      var acDenom = (acClassTotals[acIntent] || 0) + acAlpha * Math.max(1, acVocab);
+      Object.keys(acCounts).forEach(function (acF) {
+        var acTheta = (((acTotals[acIntent] || {})[acF] || 0) + acAlpha) / acDenom;
+        acScore += acCounts[acF] * Math.log(acTheta);
+      });
+      acScores[acIntent] = acScore;
+    });
+    var acMax = Math.max.apply(null, Object.keys(acScores).map(function (acK) { return acScores[acK]; }));
+    var acSum = 0, acProbs = {};
+    Object.keys(acScores).forEach(function (acK) { acProbs[acK] = Math.exp(acScores[acK] - acMax); acSum += acProbs[acK]; });
+    var acRanked = Object.keys(acProbs).map(function (acK) { return { intent: acK, prob: acProbs[acK] / acSum }; });
+    acRanked.sort(function (acA, acB) { return acB.prob - acA.prob; });
+    return acRanked;
+  }
+  acTrain();
+  var acState = { userName: null, userLevel: null, interest: null, lastProject: null, lastConcept: null, pendingFirst: null, pendingSecond: null, awaitingLevel: false, jokeIndex: 0, learned: {}, fallbacks: 0 };
+  var acJokes = [
+    "Why do Java developers wear glasses? Because they do not C sharp.",
+    "There are only 10 types of people: those who understand binary and those who do not.",
+    "Why did the developer go broke? He used up all his cache."
+  ];
+  function acEl(acId) { return document.getElementById(acId); }
+  function acEscape(acText) {
+    return String(acText).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function acExtract(acText) {
+    var acLower = acText.toLowerCase(), acE = { project: null, level: null, name: null };
+    var acPm = acLower.match(/\bp\s?(1[0-2]|[1-9])\b/);
+    if (acPm) { acE.project = parseInt(acPm[1], 10); }
+    ["beginner", "basic", "intermediate", "advanced", "expert"].forEach(function (acLevel) {
+      if (!acE.level && acLower.indexOf(acLevel) !== -1) { acE.level = acLevel === "beginner" ? "basic" : acLevel; }
+    });
+    var acNm = acLower.match(/(?:my name is|call me|i am called)\s+([a-z]+)/);
+    if (acNm) { acE.name = acNm[1].charAt(0).toUpperCase() + acNm[1].slice(1); }
+    return acE;
+  }
+  function acSentimentScore(acText) {
+    var acScore = 0;
+    acText.toLowerCase().split(/[^a-z]+/).forEach(function (acW) { acScore += acSentiment[acW] || 0; });
+    return acScore;
+  }
+  function acProjectText(acRank) {
+    var acP = acProjects[acRank - 1];
+    return "P" + acRank + " " + acP[0] + " (" + acP[1] + ", " + acP[3] + "): " + acP[2] + ".";
+  }
+  function acRecommend(acLevel) {
+    if (!acLevel) { acState.awaitingLevel = true; return "What is your current level: basic, intermediate, advanced, or expert?"; }
+    acState.userLevel = acLevel;
+    acState.awaitingLevel = false;
+    if (acLevel === "basic") { acState.lastProject = 2; return "Start with P1 To-Do List, then P2 Number Guessing Game. Say yes for details on P2."; }
+    if (acLevel === "intermediate") { acState.lastProject = 6; return "Try P5 Hospital Management, then P6 Chat Application for sockets and threads. Say yes for details on P6."; }
+    if (acLevel === "advanced") { acState.lastProject = 9; return "P8 E-commerce System, then P9 Face Recognition Attendance. Say yes for details on P9."; }
+    acState.lastProject = 11;
+    return "You are ready for P11 AI Chatbot, this very demo, then the P12 finale. Say yes for details on P11.";
+  }
+  function acCalculate(acText) {
+    var acExpr = acText.toLowerCase().replace(/plus/g, "+").replace(/minus/g, "-")
+      .replace(/times/g, "*").replace(/divided by/g, "/").replace(/[^0-9.+\-*/%() ]/g, "").trim();
+    if (!/\d/.test(acExpr)) { return "Give me an expression like: calculate (12 + 8) * 3"; }
+    if (!/^[0-9.+\-*/%() ]+$/.test(acExpr)) { return "I could not calculate that."; }
+    try {
+      var acValue = Function("return (" + acExpr + ")")();
+      if (typeof acValue !== "number" || !isFinite(acValue)) { return "That does not produce a finite number."; }
+      var acShown = Math.round(acValue * 10000) / 10000;
+      return acExpr.replace(/ /g, "") + " = " + acShown;
+    } catch (acErr) {
+      return "I could not calculate that expression.";
+    }
+  }
+  function acRespondIntent(acIntent, acText, acE) {
+    var acLower = acText.toLowerCase();
+    if (acIntent === "greeting") { return "Hello" + (acState.userName ? " " + acState.userName : "") + ". Ask me about Java concepts, projects P1 to P12, or say help."; }
+    if (acIntent === "goodbye") { return "Goodbye" + (acState.userName ? " " + acState.userName : "") + ". Keep building one project at a time."; }
+    if (acIntent === "help") { return "I can explain Java concepts, describe projects P1 to P12, recommend your next project, calculate, tell jokes, remember your name, and learn from /teach question => answer."; }
+    if (acIntent === "java_concept") {
+      var acFound = null;
+      Object.keys(acConcepts).forEach(function (acKey) { if (!acFound && acLower.indexOf(acKey) !== -1) { acFound = acKey; } });
+      if (acFound) { acState.lastConcept = acFound; acState.interest = acFound; return acConcepts[acFound]; }
+      return "Ask about OOP, inheritance, polymorphism, encapsulation, abstraction, exceptions, threads, collections, interfaces, generics, streams, lambdas, or the JVM.";
+    }
+    if (acIntent === "project_info") {
+      var acRank = acE.project || acState.lastProject || 11;
+      acState.lastProject = acRank;
+      return acProjectText(acRank);
+    }
+    if (acIntent === "recommendation") { return acRecommend(acE.level || acState.userLevel); }
+    if (acIntent === "weather") { return "I do not fetch live weather. P7 Weather App does forecasts on labeled sample data with optional OpenWeatherMap fetching."; }
+    if (acIntent === "joke") { var acJoke = acJokes[acState.jokeIndex % acJokes.length]; acState.jokeIndex++; return acJoke; }
+    if (acIntent === "thanks") { return "You are welcome" + (acState.userName ? " " + acState.userName : "") + ". Happy to help with the next project."; }
+    if (acIntent === "memory_name") {
+      if (acE.name) { acState.userName = acE.name; return "Nice to meet you, " + acE.name + ". I will remember your name here."; }
+      if (acState.userName) { return "Your name is " + acState.userName + "."; }
+      return "You have not told me yet. Say: my name is <your name>.";
+    }
+    if (acIntent === "time_date") { return "It is " + new Date().toLocaleString() + "."; }
+    if (acIntent === "calculate") { return acCalculate(acText); }
+    acState.fallbacks++;
+    return "I am not sure about that yet. Teach me with /teach " + acText + " => <your answer>.";
+  }
+  function acReply(acRaw) {
+    var acText = acRaw.trim(), acLower = acText.toLowerCase(), acE = acExtract(acText);
+    if (acE.name) { acState.userName = acE.name; }
+    if (acLower.indexOf("/teach ") === 0) {
+      var acBody = acText.slice(7), acSplit = acBody.indexOf("=>");
+      if (acSplit < 0) { return { text: "Usage: /teach question => answer", ranked: [] }; }
+      acState.learned[acTokenize(acBody.slice(0, acSplit)).join(" ")] = acBody.slice(acSplit + 2).trim();
+      return { text: "Learned. Ask me that question again and I will recall it.", ranked: [] };
+    }
+    if (acState.pendingFirst) {
+      var acFirst = acState.pendingFirst, acSecond = acState.pendingSecond;
+      acState.pendingFirst = null; acState.pendingSecond = null;
+      if (acLower === "1" || acLower === "yes") { return { text: acRespondIntent(acFirst, acText, acE), ranked: [] }; }
+      if (acLower === "2") { return { text: acRespondIntent(acSecond, acText, acE), ranked: [] }; }
+    }
+    if (acState.awaitingLevel && acE.level) { return { text: acRecommend(acE.level), ranked: [] }; }
+    if (acLower === "yes" && acState.lastProject) { return { text: acProjectText(acState.lastProject), ranked: [] }; }
+    if (acLower.indexOf("tell me more") !== -1 || acLower === "more") {
+      if (acState.lastConcept) { return { text: acConcepts[acState.lastConcept] + " Look for it in the project code linked from the showcase.", ranked: [] }; }
+      if (acState.lastProject) { return { text: acProjectText(acState.lastProject), ranked: [] }; }
+    }
+    if (acLower.indexOf("what about") === 0 && acE.project) {
+      acState.lastProject = acE.project;
+      return { text: acProjectText(acE.project), ranked: [] };
+    }
+    var acKey = acTokenize(acText).join(" ");
+    if (acState.learned[acKey]) { return { text: acState.learned[acKey], ranked: [] }; }
+    var acAnyKnown = acTokenize(acText).some(function (acTok) { return acIdf[acTok] !== undefined; });
+    if (!acAnyKnown) {
+      acState.fallbacks++;
+      return { text: "I am not sure about that yet. Teach me with /teach " + acText + " => <your answer>.", ranked: [] };
+    }
+    var acRanked = acPredict(acText);
+    if (acRanked[0].prob < 0.40 && acRanked.length > 1) {
+      acState.pendingFirst = acRanked[0].intent;
+      acState.pendingSecond = acRanked[1].intent;
+      return { text: "I am not fully sure. Did you mean 1) " + acRanked[0].intent.replace(/_/g, " ") + " or 2) " + acRanked[1].intent.replace(/_/g, " ") + "? Reply 1 or 2.", ranked: acRanked };
+    }
+    return { text: acRespondIntent(acRanked[0].intent, acText, acE), ranked: acRanked };
+  }
+  function acAddMsg(acWho, acText) {
+    var acDiv = document.createElement("div");
+    acDiv.className = "acmsg " + (acWho === "user" ? "acuser" : "acbot");
+    acDiv.textContent = acText;
+    acEl("acLog").appendChild(acDiv);
+    acEl("acLog").scrollTop = acEl("acLog").scrollHeight;
+  }
+  function acRenderSide(acRanked, acText) {
+    if (acRanked && acRanked.length) {
+      var acHtml = "";
+      acRanked.slice(0, 3).forEach(function (acR) {
+        var acPct = Math.round(acR.prob * 1000) / 10;
+        acHtml += "<div class=\"acbar-row\"><span class=\"acbar-label\">" + acEscape(acR.intent) + "</span><span class=\"acbar-track\"><span class=\"acbar\" style=\"display:block;width:" + acPct + "%\"></span></span><span class=\"acbar-val\">" + acPct + "%</span></div>";
+      });
+      acEl("acBars").innerHTML = acHtml;
+    }
+    var acE = acExtract(acText || ""), acChips = [];
+    if (acE.project) { acChips.push("project P" + acE.project); }
+    if (acE.level) { acChips.push("level " + acE.level); }
+    if (acE.name) { acChips.push("name " + acE.name); }
+    var acSent = acSentimentScore(acText || "");
+    acChips.push("sentiment " + (acSent > 0 ? "positive +" + acSent : acSent < 0 ? "negative " + acSent : "neutral"));
+    acEl("acChips").innerHTML = acChips.map(function (acC) { return "<span class=\"acchip\">" + acEscape(acC) + "</span>"; }).join("");
+    acEl("acMemory").innerHTML =
+      "<p><span>Name</span><strong>" + acEscape(acState.userName || "unknown") + "</strong></p>" +
+      "<p><span>Level</span><strong>" + acEscape(acState.userLevel || "unknown") + "</strong></p>" +
+      "<p><span>Interest</span><strong>" + acEscape(acState.interest || "none") + "</strong></p>" +
+      "<p><span>Last project</span><strong>" + (acState.lastProject ? "P" + acState.lastProject : "none") + "</strong></p>" +
+      "<p><span>Learned answers</span><strong>" + Object.keys(acState.learned).length + "</strong></p>" +
+      "<p><span>Fallbacks</span><strong>" + acState.fallbacks + "</strong></p>";
+  }
+  function acSend(acPreset) {
+    var acText = (acPreset !== undefined ? acPreset : acEl("acInput").value).trim();
+    if (!acText) { return; }
+    acAddMsg("user", acText);
+    acEl("acInput").value = "";
+    var acResult = acReply(acText);
+    acAddMsg("bot", acResult.text);
+    acRenderSide(acResult.ranked, acText);
+  }
+  function acEvaluate() {
+    var acCorrect = 0, acConfusions = {};
+    acHeldOut.forEach(function (acRow) {
+      var acPred = acPredict(acRow[1])[0].intent;
+      if (acPred === acRow[0]) { acCorrect++; }
+      else { var acKey = acRow[0] + " -> " + acPred; acConfusions[acKey] = (acConfusions[acKey] || 0) + 1; }
+    });
+    var acPct = Math.round(1000 * acCorrect / acHeldOut.length) / 10;
+    var acPairs = Object.keys(acConfusions).sort(function (acA, acB) { return acConfusions[acB] - acConfusions[acA]; }).slice(0, 3)
+      .map(function (acK) { return acK + " x" + acConfusions[acK]; }).join(", ");
+    acEl("acEval").innerHTML = "<p>Held-out accuracy <strong>" + acCorrect + "/" + acHeldOut.length + " = " + acPct + "%</strong> on phrases the classifier never trained on.</p>" +
+      "<p class=\"sub\">Corpus " + acTraining.length + " examples, vocabulary " + acVocab + " TF-IDF features, " + Object.keys(acClassCounts).length + " intents.</p>" +
+      "<p class=\"sub\">Top confusion pairs: " + acEscape(acPairs || "none") + "</p>";
+    return acPct;
+  }
+  var acPromptList = ["hello", "my name is Prince", "explain polymorphism", "tell me about project p10", "which project should i learn next", "calculate (12 + 8) * 3", "tell me a joke", "what is my name"];
+  acEl("acPrompts").innerHTML = acPromptList.map(function (acP) {
+    return "<button type=\"button\" class=\"acchip\" data-prompt=\"" + acEscape(acP) + "\">" + acEscape(acP) + "</button>";
+  }).join("");
+  Array.prototype.forEach.call(acEl("acPrompts").querySelectorAll("button"), function (acBtn) {
+    acBtn.addEventListener("click", function () { acSend(acBtn.getAttribute("data-prompt")); });
+  });
+  acEl("acSend").addEventListener("click", function () { acSend(); });
+  acEl("acInput").addEventListener("keydown", function (acEv) { if (acEv.key === "Enter") { acSend(); } });
+  acEl("acTeachBtn").addEventListener("click", function () {
+    var acQ = acEl("acTeachQ").value.trim(), acA = acEl("acTeachA").value.trim();
+    if (!acQ || !acA) { acEl("acTeachMsg").textContent = "Enter both a question and an answer."; return; }
+    acState.learned[acTokenize(acQ).join(" ")] = acA;
+    acEl("acTeachMsg").textContent = "Learned. Ask it in chat.";
+    acRenderSide([], "");
+  });
+  acAddMsg("bot", "Hello. I am the P11 chatbot: a TF-IDF and Naive Bayes intent classifier with dialogue context. Ask about Java concepts or projects P1 to P12.");
+  acRenderSide([], "");
+  acEvaluate();
+  window.acChatbotDemo = {
+    predict: acPredict, reply: acReply, tokenize: acTokenize, evaluate: acEvaluate,
+    state: function () { return acState; }, send: acSend
+  };
+})();
+</script>
+</body>
+</html>
