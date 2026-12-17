@@ -3,51 +3,55 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>P9 Face Recognition Attendance — Demo</title>
+<title>P9 Face Recognition Attendance — Enhanced Demo</title>
 <style>
-  :root { color-scheme: dark; --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --green:#3fb950; --amber:#d29922; --red:#f85149; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
-  header, main, footer { max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
-  h1 { margin-bottom: 4px; }
-  .sub { color: var(--muted); margin-top: 0; }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
+  :root { color-scheme: dark; --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --green:#3fb950; --amber:#d29922; --red:#f85149; --purple:#bc8cff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); }
+  header,main,footer { max-width:1180px; margin:0 auto; padding:24px 20px; }
+  h1 { margin-bottom:4px; }
+  .sub { color:var(--muted); }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
   code { background:#21262d; padding:2px 6px; border-radius:6px; font-size:.85em; }
-  footer { color: var(--muted); font-size:.9rem; }
-  .panel { background: var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin:16px 0; }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin:16px 0; }
   .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
-  input, select, button { font: inherit; padding:8px 12px; border-radius:8px; border:1px solid var(--border); background:#21262d; color:var(--text); }
+  input,select,button { font:inherit; padding:8px 12px; border-radius:8px; border:1px solid var(--border); background:#21262d; color:var(--text); }
   button { cursor:pointer; }
-  button:hover { border-color: var(--accent); }
-  .layout { display:grid; grid-template-columns: 3fr 2fr; gap:16px; align-items:start; }
-  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
-  .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap:12px; margin-top:12px; }
-  .person { background:#21262d; border:1px solid var(--border); border-radius:10px; padding:12px; }
-  .person h3 { margin:8px 0 2px; font-size:.95rem; }
-  .meta { color:var(--muted); font-size:.85rem; margin:0; }
-  .heatmap { display:grid; grid-template-columns: repeat(4, 1fr); gap:3px; }
-  .cell { aspect-ratio: 1; border-radius:3px; }
-  .msg { color: var(--amber); min-height: 1.2em; }
-  .bar-row { margin:8px 0; }
+  button:hover { border-color:var(--accent); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .layout { display:grid; grid-template-columns:3fr 2fr; gap:16px; align-items:start; }
+  @media (max-width:900px) { .layout { grid-template-columns:1fr; } }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); gap:12px; margin-top:12px; }
+  .person { background:#21262d; border:1px solid var(--border); border-radius:10px; padding:10px; text-align:center; }
+  .person h3 { margin:8px 0 2px; font-size:.92rem; }
+  .meta { color:var(--muted); font-size:.82rem; margin:0; }
+  canvas.face { width:96px; height:96px; image-rendering:pixelated; border-radius:8px; background:#000; }
+  .stages { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; text-align:center; }
+  .stages canvas { width:100%; max-width:168px; aspect-ratio:1; image-rendering:pixelated; border-radius:8px; background:#000; }
+  .msg { color:var(--amber); min-height:1.2em; }
+  .bar-row { margin:10px 0; }
   .bar-track { background:#21262d; border-radius:6px; height:14px; overflow:hidden; }
   .bar-fill { height:100%; background:var(--accent); }
   .bar-fill.accept { background:var(--green); }
+  .bar-fill.margin { background:var(--purple); height:8px; }
   table { width:100%; border-collapse:collapse; font-size:.92rem; }
-  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--border); }
+  th,td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--border); }
   .present { color:var(--green); font-weight:600; }
   .late { color:var(--amber); font-weight:600; }
   .absent { color:var(--muted); }
-  .jrv-badge { display:flex; align-items:center; gap:14px; background:var(--card,#161b22); border:1px solid var(--border,#30363d); border-radius:12px; padding:8px 16px; margin:14px 0 0; }
+  .chart { width:100%; height:240px; background:#0d1117; border:1px solid var(--border); border-radius:10px; }
+  .jrv-badge { display:flex; align-items:center; gap:14px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:8px 16px; margin:14px 0 0; }
   #jrvBadgeCanvas { width:220px; height:84px; display:block; flex:none; }
-  .jrv-badge p { margin:0; color:var(--muted,#8b949e); font-size:.9rem; }
-  .jrv-badge strong { color:var(--text,#e6edf3); }
+  .jrv-badge p { margin:0; color:var(--muted); font-size:.9rem; }
+  .jrv-badge strong { color:var(--text); }
+  footer { color:var(--muted); font-size:.9rem; }
 </style>
 </head>
 <body>
 <header>
   <h1>P9 · Face Recognition Attendance</h1>
-  <p class="sub">Demo mirroring <code>P9_Face_Recognition_Attendance.java</code>: enroll people with 16-dimension face patterns, scan a simulated face with adjustable noise, and watch Euclidean distance, cosine similarity, and confidence decide the match against an 85 percent threshold. Accepted scans mark attendance once per day, late after 09:30. The patterns stand in for extracted face embeddings. There is no camera and no OpenCV in this demo or the Java program.</p>
+  <p class="sub">Enhanced demo mirroring <code>P9_Face_Recognition_Attendance.java</code>: synthetic 24 by 24 grayscale faces with eyes, nose, mouth, and identity texture pass through centroid alignment, contrast stretch, histogram equalization, and brightness normalization, then become 128-dimension embeddings from intensity cells and gradient histograms. Matching uses k-NN weighted voting across five enrollment samples per person, with confidence and margin checks, calibration with ROC and EER, and a liveness challenge before attendance. Synthetic data only: no camera, no OpenCV, no real faces.</p>
   <p><a href="index.html">Back to all projects</a> · <a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P9_Face_Recognition_Attendance.java">View Java code</a></p>
   <div class="jrv-badge">
     <canvas id="jrvBadgeCanvas" data-rank="9" aria-label="Rank pillar 9 of 12 highlighted"></canvas>
@@ -57,278 +61,725 @@
 <main>
   <div class="layout">
     <section class="panel">
-      <h2>Enrolled people and face patterns</h2>
-      <p class="sub">Each 4 by 4 heatmap is one 16-dimension pattern template, the average of that person samples.</p>
+      <h2>Enrollment gallery</h2>
+      <p class="sub">Each synthetic face is enrolled with five lighting and pose variation samples. Demo generation is seeded locally in the browser and mirrors the Java pipeline design.</p>
       <div id="fraPeople" class="grid"></div>
       <h3>Enroll a person</h3>
       <div class="row">
         <input id="fraNewId" type="number" min="1" placeholder="ID" aria-label="New person ID">
         <input id="fraNewName" type="text" placeholder="Name" aria-label="New person name">
         <input id="fraNewDept" type="text" placeholder="Department" aria-label="New person department">
-        <button id="fraEnroll" type="button">Enroll</button>
+        <button id="fraEnroll" type="button">Enroll with 5 samples</button>
       </div>
       <p id="fraEnrollMsg" class="msg"></p>
     </section>
     <section class="panel">
-      <h2>Scan a face</h2>
+      <h2>Scan pipeline</h2>
       <div class="row">
         <select id="fraScanPerson" aria-label="Person to simulate"></select>
-        <label>Noise <input id="fraNoise" type="range" min="0" max="50" value="8" aria-label="Scan noise"> <span id="fraNoiseValue">0.08</span></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <label>Noise <input id="fraNoise" type="range" min="0" max="30" value="5" aria-label="Scan noise"> <span id="fraNoiseValue">0.05</span></label>
+        <label>Lighting <input id="fraLighting" type="range" min="-20" max="20" value="0" aria-label="Scan lighting"> <span id="fraLightingValue">0.00</span></label>
       </div>
       <div class="row" style="margin-top:10px">
         <button id="fraScan" type="button">Scan simulated face</button>
         <button id="fraScanUnknown" type="button">Scan unknown face</button>
       </div>
-      <div id="fraScanPattern" style="max-width:160px;margin-top:14px"></div>
+      <div class="stages" style="margin-top:14px">
+        <div><canvas id="fraRawCanvas" width="24" height="24" aria-label="Raw synthetic face"></canvas><p class="meta">Raw capture</p></div>
+        <div><canvas id="fraProcessedCanvas" width="24" height="24" aria-label="Preprocessed face"></canvas><p class="meta">Aligned and equalized</p></div>
+        <div><canvas id="fraFeatureCanvas" width="8" height="8" aria-label="Feature grid"></canvas><p class="meta">Intensity feature grid</p></div>
+      </div>
       <div id="fraMatches"></div>
       <p id="fraResult" class="msg"></p>
     </section>
   </div>
+  <div class="layout">
+    <section class="panel">
+      <h2>Calibration: ROC curve</h2>
+      <p class="sub" id="fraCalibrationText">Computing genuine and impostor score distributions from synthetic trials.</p>
+      <canvas id="fraRocCanvas" class="chart" width="640" height="360" aria-label="ROC curve chart"></canvas>
+      <div class="row" style="margin-top:10px">
+        <label>Threshold <input id="fraThreshold" type="range" min="50" max="98" value="80" aria-label="Confidence threshold"> <span id="fraThresholdValue">80%</span></label>
+        <span id="fraFarFrr" class="meta"></span>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>Liveness challenge</h2>
+      <p class="sub">Attendance-grade scans must answer a challenge sequence. Perform each action in order; a static photo replay is rejected.</p>
+      <div class="stages" style="grid-template-columns:1fr">
+        <div><canvas id="fraLiveCanvas" width="24" height="24" aria-label="Liveness frame" style="max-width:168px"></canvas></div>
+      </div>
+      <p id="fraLivePrompt" class="msg">Press start, then blink, turn left, and smile.</p>
+      <div class="row">
+        <button id="fraLiveStart" type="button">Start challenge</button>
+        <button id="fraLiveBlink" type="button">Blink</button>
+        <button id="fraLiveTurn" type="button">Turn left</button>
+        <button id="fraLiveSmile" type="button">Smile</button>
+        <button id="fraLivePhoto" type="button">Replay static photo</button>
+      </div>
+    </section>
+  </div>
   <section class="panel">
-    <h2>Today attendance</h2>
+    <h2>Attendance and analytics</h2>
     <div id="fraAttendance"></div>
-    <h3>Monthly summary (seeded history plus today)</h3>
+    <h3>Attendance by weekday and punctuality</h3>
+    <canvas id="fraAnalyticsCanvas" class="chart" width="900" height="300" aria-label="Attendance by weekday chart"></canvas>
     <div id="fraReport"></div>
   </section>
-  <noscript><p class="sub">JavaScript is disabled, so the interactive demo cannot run. The Java program provides the same enrollment, recognition, and attendance flow in the terminal.</p></noscript>
+  <noscript><p class="sub">JavaScript is disabled, so the interactive demo cannot run. The Java program provides the same enrollment, recognition, calibration, liveness, and attendance flow in the terminal.</p></noscript>
 </main>
 <footer>
-  <p>JavaScript recreation mirroring the Java program. Patterns stand in for face embeddings; no camera, no OpenCV. Licensed under the MIT License.</p>
+  <p>JavaScript recreation mirroring the Java program pipeline on synthetic faces. No camera, no OpenCV, no real biometric data. Licensed under the MIT License.</p>
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="projects-data.js?v=5"></script>
-<script src="rank-badge.js?v=5"></script>
+<script src="projects-data.js?v=6"></script>
+<script src="rank-badge.js?v=6"></script>
 <script>
 "use strict";
 (function () {
-  var fraDimensions = 16;
-  var fraThreshold = 85;
-  var fraSeedPresent = { 101: 9, 102: 8, 103: 10, 104: 9, 105: 8, 106: 10, 107: 9, 108: 10 };
-  var fraSeedSessions = 10;
+  var fraSize = 24;
+  var fraThreshold = 80;
+  var fraMarginThreshold = 2;
   var fraPeople = [];
   var fraAttendance = {};
+  var fraCalibration = { genuine: [], impostor: [], eer: 0, eerThreshold: 0, recommended: 80 };
+  var fraLiveStep = -1;
+  var fraLiveSequence = ["BLINK", "TURN_LEFT", "SMILE"];
+  var fraSeedPresent = { 101: 9, 102: 8, 103: 10, 104: 9, 105: 8, 106: 10, 107: 9, 108: 10 };
+  var fraSeedPunctuality = { 101: 96, 102: 88, 103: 99, 104: 84, 105: 91, 106: 97, 107: 93, 108: 89 };
+  var fraWeekday = [92, 95, 90, 94, 86];
 
-  function fraJavaRandom(fraSeed) {
-    var fraState = (BigInt(fraSeed) ^ 0x5DEECE66Dn) & ((1n << 48n) - 1n);
-    function fraNext(fraBits) {
-      fraState = (fraState * 0x5DEECE66Dn + 0xBn) & ((1n << 48n) - 1n);
-      return Number(fraState >> BigInt(48 - fraBits));
-    }
+  function fraRng(fraSeed) {
+    var fraState = (fraSeed >>> 0) || 1;
     return function () {
-      return (fraNext(26) * 134217728 + fraNext(27)) / 9007199254740992;
+      fraState = (fraState * 1664525 + 1013904223) >>> 0;
+      return fraState / 4294967296;
     };
   }
-
-  function fraPatternFromSeed(fraSeed) {
-    var fraRandom = fraJavaRandom(fraSeed);
-    var fraVector = [];
-    for (var fraI = 0; fraI < fraDimensions; fraI++) {
-      fraVector.push(fraRandom() * 2 - 1);
-    }
-    return fraVector;
+  function fraGaussian(fraRandom) {
+    var fraU = Math.max(fraRandom(), 1e-9);
+    return Math.sqrt(-2 * Math.log(fraU)) * Math.cos(2 * Math.PI * fraRandom());
   }
-
-  function fraClamp(fraValue) {
-    return Math.max(-1, Math.min(1, fraValue));
+  function fraClamp01(fraValue) { return Math.max(0, Math.min(1, fraValue)); }
+  function fraEllipse(fraX, fraY, fraCx, fraCy, fraRx, fraRy) {
+    var fraDx = (fraX - fraCx) / fraRx;
+    var fraDy = (fraY - fraCy) / fraRy;
+    var fraD = fraDx * fraDx + fraDy * fraDy;
+    return fraD >= 1 ? 0 : 1 - fraD;
   }
-
-  function fraNoisyCopy(fraBase, fraNoise) {
-    var fraVector = [];
-    for (var fraI = 0; fraI < fraDimensions; fraI++) {
-      var fraU = Math.max(Math.random(), 1e-9);
-      var fraGaussian = Math.sqrt(-2 * Math.log(fraU)) * Math.cos(2 * Math.PI * Math.random());
-      fraVector.push(fraClamp(fraBase[fraI] + fraGaussian * fraNoise));
-    }
-    return fraVector;
-  }
-
-  function fraTemplate(fraPerson) {
-    var fraAverage = [];
-    for (var fraI = 0; fraI < fraDimensions; fraI++) {
-      var fraSum = 0;
-      for (var fraS = 0; fraS < fraPerson.samples.length; fraS++) {
-        fraSum += fraPerson.samples[fraS][fraI];
+  function fraGenerate(fraSeed, fraVariation, fraNoise, fraLighting, fraShift, fraBlink, fraTurn, fraSmile) {
+    var fraIdentity = fraRng(fraSeed);
+    var fraTone = 0.48 + fraIdentity() * 0.18;
+    var fraFaceRx = 7.4 + fraIdentity() * 1.8;
+    var fraFaceRy = 9.2 + fraIdentity() * 1.5;
+    var fraEyeDx = 3.0 + fraIdentity() * 1.2;
+    var fraEyeY = 9.2 + fraIdentity() * 1.1;
+    var fraEyeR = 0.85 + fraIdentity() * 0.55;
+    var fraBrowY = fraEyeY - 1.7 - fraIdentity() * 0.5;
+    var fraNose = 2.6 + fraIdentity() * 1.3;
+    var fraMouthY = 16.6 + fraIdentity() * 1.1;
+    var fraMouthW = 2.2 + fraIdentity() * 1.1;
+    var fraHair = 3.2 + fraIdentity() * 1.6;
+    var fraWaveAx = 0.25 + fraIdentity() * 0.55;
+    var fraWaveAy = 0.20 + fraIdentity() * 0.50;
+    var fraPhaseA = fraIdentity() * Math.PI * 2;
+    var fraWaveBx = 0.55 + fraIdentity() * 0.75;
+    var fraWaveBy = -0.45 + fraIdentity() * 0.90;
+    var fraPhaseB = fraIdentity() * Math.PI * 2;
+    var fraTexture = [];
+    var fraI;
+    for (fraI = 0; fraI < fraSize * fraSize; fraI++) { fraTexture.push(fraIdentity() * 2 - 1); }
+    var fraSmooth = [];
+    var fraX;
+    var fraY;
+    for (fraY = 0; fraY < fraSize; fraY++) {
+      for (fraX = 0; fraX < fraSize; fraX++) {
+        var fraSum = 0;
+        var fraCount = 0;
+        for (var fraDy = -2; fraDy <= 2; fraDy++) {
+          for (var fraDx = -2; fraDx <= 2; fraDx++) {
+            var fraNx = fraX + fraDx;
+            var fraNy = fraY + fraDy;
+            if (fraNx >= 0 && fraNx < fraSize && fraNy >= 0 && fraNy < fraSize) {
+              fraSum += fraTexture[fraNy * fraSize + fraNx];
+              fraCount++;
+            }
+          }
+        }
+        fraSmooth.push(fraSum / fraCount);
       }
-      fraAverage.push(fraSum / fraPerson.samples.length);
     }
-    return fraAverage;
-  }
-
-  function fraDistance(fraA, fraB) {
-    var fraSum = 0;
-    for (var fraI = 0; fraI < fraDimensions; fraI++) {
-      var fraDiff = fraA[fraI] - fraB[fraI];
-      fraSum += fraDiff * fraDiff;
+    var fraVar = fraRng(fraVariation);
+    var fraPixels = [];
+    var fraCenterX = 11.5 + fraShift + fraTurn * 1.6;
+    for (fraY = 0; fraY < fraSize; fraY++) {
+      for (fraX = 0; fraX < fraSize; fraX++) {
+        var fraValue = 0.16 + 0.05 * Math.sin(fraX * 0.35) + fraLighting * (fraX - 11.5) / 24;
+        if (fraEllipse(fraX, fraY, fraCenterX, 11.8, fraFaceRx, fraFaceRy) > 0) {
+          var fraField = 0.17 * Math.sin(fraX * fraWaveAx + fraY * fraWaveAy + fraPhaseA)
+            + 0.12 * Math.sin(fraX * fraWaveBx + fraY * fraWaveBy + fraPhaseB)
+            + fraSmooth[fraY * fraSize + fraX] * 0.16;
+          fraValue = fraTone + fraField + fraLighting * (fraX - 11.5) / 18;
+          if (fraY < fraHair + Math.abs(fraX - fraCenterX) * 0.22) {
+            fraValue = 0.12 + fraSmooth[fraY * fraSize + fraX] * 0.10;
+          }
+          var fraEyes = Math.max(
+            fraEllipse(fraX, fraY, fraCenterX - fraEyeDx, fraEyeY, fraEyeR + 0.55, fraEyeR * 0.72),
+            fraEllipse(fraX, fraY, fraCenterX + fraEyeDx, fraEyeY, fraEyeR + 0.55, fraEyeR * 0.72));
+          fraValue -= fraEyes * (fraBlink ? 0.10 : 0.52);
+          var fraBrows = Math.max(
+            fraEllipse(fraX, fraY, fraCenterX - fraEyeDx, fraBrowY, fraEyeR + 0.8, 0.42),
+            fraEllipse(fraX, fraY, fraCenterX + fraEyeDx, fraBrowY, fraEyeR + 0.8, 0.42));
+          fraValue -= fraBrows * 0.34;
+          fraValue -= fraEllipse(fraX, fraY, fraCenterX, fraEyeY + fraNose, 0.75, fraNose * 0.72) * 0.16;
+          fraValue -= fraEllipse(fraX, fraY, fraCenterX - 0.75, fraEyeY + fraNose + 1, 0.42, 0.34) * 0.30;
+          fraValue -= fraEllipse(fraX, fraY, fraCenterX + 0.75, fraEyeY + fraNose + 1, 0.42, 0.34) * 0.30;
+          var fraMouthWidth = fraMouthW * (fraSmile ? 1.45 : 1);
+          var fraCurve = fraSmile ? Math.abs(fraX - fraCenterX) * 0.16 : 0;
+          fraValue -= fraEllipse(fraX, fraY, fraCenterX, fraMouthY - fraCurve, fraMouthWidth, fraSmile ? 0.72 : 0.48)
+            * (fraSmile ? 0.42 : 0.34);
+        }
+        fraValue += fraGaussian(fraVar) * fraNoise;
+        fraPixels.push(fraClamp01(fraValue));
+      }
     }
-    return Math.sqrt(fraSum);
+    return fraPixels;
   }
-
+  function fraAt(fraPixels, fraX, fraY) {
+    var fraCx = Math.max(0, Math.min(fraSize - 1, fraX));
+    var fraCy = Math.max(0, Math.min(fraSize - 1, fraY));
+    return fraPixels[fraCy * fraSize + fraCx];
+  }
+  function fraAlign(fraPixels) {
+    var fraWx = 0;
+    var fraWy = 0;
+    var fraTotal = 0;
+    for (var fraY = 0; fraY < fraSize; fraY++) {
+      for (var fraX = 0; fraX < fraSize; fraX++) {
+        var fraWeight = Math.max(0, fraAt(fraPixels, fraX, fraY) - 0.30);
+        fraWx += fraX * fraWeight;
+        fraWy += fraY * fraWeight;
+        fraTotal += fraWeight;
+      }
+    }
+    if (fraTotal < 1e-9) { return fraPixels.slice(); }
+    var fraShiftX = Math.max(-2, Math.min(2, Math.round(11.5 - fraWx / fraTotal)));
+    var fraShiftY = Math.max(-2, Math.min(2, Math.round(11.8 - fraWy / fraTotal)));
+    var fraOut = [];
+    for (var fraYy = 0; fraYy < fraSize; fraYy++) {
+      for (var fraXx = 0; fraXx < fraSize; fraXx++) {
+        fraOut.push(fraAt(fraPixels, fraXx - fraShiftX, fraYy - fraShiftY));
+      }
+    }
+    return fraOut;
+  }
+  function fraStretch(fraPixels) {
+    var fraMin = Math.min.apply(null, fraPixels);
+    var fraMax = Math.max.apply(null, fraPixels);
+    var fraRange = Math.max(1e-9, fraMax - fraMin);
+    return fraPixels.map(function (fraP) { return fraClamp01((fraP - fraMin) / fraRange); });
+  }
+  function fraEqualize(fraPixels) {
+    var fraHist = new Array(256).fill(0);
+    fraPixels.forEach(function (fraP) { fraHist[Math.round(fraClamp01(fraP) * 255)]++; });
+    var fraCum = [];
+    var fraRunning = 0;
+    var fraFirst = 0;
+    for (var fraI = 0; fraI < 256; fraI++) {
+      fraRunning += fraHist[fraI];
+      fraCum.push(fraRunning);
+      if (fraFirst === 0 && fraRunning > 0) { fraFirst = fraRunning; }
+    }
+    var fraDenom = Math.max(1, fraPixels.length - fraFirst);
+    return fraPixels.map(function (fraP) {
+      return fraClamp01((fraCum[Math.round(fraClamp01(fraP) * 255)] - fraFirst) / fraDenom);
+    });
+  }
+  function fraProcess(fraPixels) {
+    var fraStretched = fraStretch(fraAlign(fraPixels));
+    var fraEqualized = fraEqualize(fraStretched);
+    var fraBlended = fraStretched.map(function (fraP, fraI) {
+      return fraP * 0.45 + fraEqualized[fraI] * 0.55;
+    });
+    var fraMean = fraBlended.reduce(function (fraA, fraB) { return fraA + fraB; }, 0) / fraBlended.length;
+    var fraVar = fraBlended.reduce(function (fraA, fraB) {
+      return fraA + (fraB - fraMean) * (fraB - fraMean);
+    }, 0) / fraBlended.length;
+    var fraScale = Math.sqrt(fraVar) < 1e-9 ? 1 : 0.18 / Math.sqrt(fraVar);
+    return fraBlended.map(function (fraP) { return fraClamp01(0.5 + (fraP - fraMean) * fraScale); });
+  }
+  function fraNormalize(fraVector) {
+    var fraMean = fraVector.reduce(function (fraA, fraB) { return fraA + fraB; }, 0) / fraVector.length;
+    var fraOut = fraVector.map(function (fraV) { return fraV - fraMean; });
+    var fraNorm = Math.sqrt(fraOut.reduce(function (fraA, fraB) { return fraA + fraB * fraB; }, 0));
+    if (fraNorm < 1e-12) { return fraOut; }
+    return fraOut.map(function (fraV) { return fraV / fraNorm; });
+  }
+  function fraEmbed(fraRaw) {
+    var fraProcessed = fraProcess(fraRaw);
+    var fraEmbedding = [];
+    var fraBlockX;
+    var fraBlockY;
+    for (fraBlockY = 0; fraBlockY < 8; fraBlockY++) {
+      for (fraBlockX = 0; fraBlockX < 8; fraBlockX++) {
+        var fraSum = 0;
+        for (var fraY = 0; fraY < 3; fraY++) {
+          for (var fraX = 0; fraX < 3; fraX++) {
+            fraSum += fraAt(fraProcessed, fraBlockX * 3 + fraX, fraBlockY * 3 + fraY);
+          }
+        }
+        var fraCenter = fraAt(fraProcessed, fraBlockX * 3 + 1, fraBlockY * 3 + 1);
+        fraEmbedding.push((fraCenter - fraSum / 9) * 2.0 + (fraSum / 9 - 0.5) * 1.25);
+      }
+    }
+    for (var fraCellY = 0; fraCellY < 4; fraCellY++) {
+      for (var fraCellX = 0; fraCellX < 4; fraCellX++) {
+        var fraBins = [0, 0, 0, 0];
+        for (var fraYy = fraCellY * 6; fraYy < fraCellY * 6 + 6; fraYy++) {
+          for (var fraXx = fraCellX * 6; fraXx < fraCellX * 6 + 6; fraXx++) {
+            var fraGx = fraAt(fraProcessed, fraXx + 1, fraYy) - fraAt(fraProcessed, fraXx - 1, fraYy);
+            var fraGy = fraAt(fraProcessed, fraXx, fraYy + 1) - fraAt(fraProcessed, fraXx, fraYy - 1);
+            var fraMag = Math.sqrt(fraGx * fraGx + fraGy * fraGy);
+            var fraAngle = Math.atan2(Math.abs(fraGy), Math.abs(fraGx));
+            var fraBin = Math.min(3, Math.floor(fraAngle / (Math.PI / 8)));
+            if (fraGx * fraGy < 0) { fraBin = 3 - fraBin; }
+            fraBins[fraBin] += fraMag;
+          }
+        }
+        var fraTotal = fraBins.reduce(function (fraA, fraB) { return fraA + fraB; }, 0);
+        for (var fraB = 0; fraB < 4; fraB++) {
+          fraEmbedding.push((fraTotal < 1e-9 ? 0 : fraBins[fraB] / fraTotal - 0.25) * 0.85);
+        }
+      }
+    }
+    return { processed: fraProcessed, embedding: fraNormalize(fraEmbedding) };
+  }
   function fraCosine(fraA, fraB) {
     var fraDot = 0;
-    var fraNormA = 0;
-    var fraNormB = 0;
-    for (var fraI = 0; fraI < fraDimensions; fraI++) {
-      fraDot += fraA[fraI] * fraB[fraI];
-      fraNormA += fraA[fraI] * fraA[fraI];
-      fraNormB += fraB[fraI] * fraB[fraI];
-    }
-    if (fraNormA === 0 || fraNormB === 0) {
-      return 0;
-    }
-    return fraDot / (Math.sqrt(fraNormA) * Math.sqrt(fraNormB));
+    for (var fraI = 0; fraI < fraA.length; fraI++) { fraDot += fraA[fraI] * fraB[fraI]; }
+    return Math.max(-1, Math.min(1, fraDot));
   }
-
-  function fraRank(fraScan) {
+  function fraEnrollment(fraSeed, fraIndex) {
+    var fraRandom = fraRng(fraSeed * 31 + fraIndex * 100003);
+    return fraGenerate(fraSeed, fraSeed * 131 + fraIndex * 8191,
+      0.010 + fraRandom() * 0.016, -0.07 + fraRandom() * 0.14,
+      -0.35 + fraRandom() * 0.7, false, -0.15 + fraRandom() * 0.3, false);
+  }
+  function fraMakePerson(fraId, fraName, fraDept) {
+    var fraSeed = fraId * 7919;
+    var fraSamples = [];
+    for (var fraI = 0; fraI < 5; fraI++) {
+      fraSamples.push(fraEmbed(fraEnrollment(fraSeed, fraI)).embedding);
+    }
+    return { id: fraId, name: fraName, department: fraDept, seed: fraSeed, samples: fraSamples };
+  }
+  function fraRank(fraEmbedding) {
+    var fraWeights = [0.5, 0.3, 0.2];
     var fraMatches = fraPeople.map(function (fraPerson) {
-      var fraTemplateVector = fraTemplate(fraPerson);
-      var fraCos = fraCosine(fraScan, fraTemplateVector);
+      var fraScores = fraPerson.samples.map(function (fraSample) {
+        return fraCosine(fraEmbedding, fraSample);
+      }).sort(function (fraA, fraB) { return fraB - fraA; });
+      var fraWeighted = 0;
+      var fraWeightSum = 0;
+      for (var fraI = 0; fraI < Math.min(3, fraScores.length); fraI++) {
+        fraWeighted += fraScores[fraI] * fraWeights[fraI];
+        fraWeightSum += fraWeights[fraI];
+      }
+      var fraScore = fraWeighted / fraWeightSum;
       return {
         person: fraPerson,
-        distance: fraDistance(fraScan, fraTemplateVector),
-        cosine: fraCos,
-        confidence: Math.max(0, Math.min(100, fraCos * 100))
+        score: fraScore,
+        confidence: Math.max(0, Math.min(100, fraScore / 0.85 * 100)),
+        margin: 0
       };
     });
-    fraMatches.sort(function (fraX, fraY) { return fraY.confidence - fraX.confidence; });
+    fraMatches.sort(function (fraA, fraB) { return fraB.confidence - fraA.confidence; });
+    fraMatches.forEach(function (fraMatch, fraI) {
+      fraMatch.margin = fraMatch.confidence - (fraI + 1 < fraMatches.length ? fraMatches[fraI + 1].confidence : 0);
+    });
     return fraMatches;
   }
-
   function fraEscape(fraText) {
     return String(fraText).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
-
-  function fraHeatmapHtml(fraVector) {
-    var fraHtml = "<div class=\"heatmap\">";
-    for (var fraI = 0; fraI < fraDimensions; fraI++) {
-      var fraLevel = Math.round((fraVector[fraI] + 1) / 2 * 255);
-      fraHtml += "<div class=\"cell\" style=\"background:rgb(" + fraLevel + "," + Math.round(fraLevel * 0.62) + "," + (255 - fraLevel) + ")\"></div>";
+  function fraDrawFace(fraCanvas, fraPixels) {
+    if (!fraCanvas || !fraCanvas.getContext) { return; }
+    var fraCtx = fraCanvas.getContext("2d");
+    if (!fraCtx) { return; }
+    var fraImage = fraCtx.createImageData(fraSize, fraSize);
+    for (var fraI = 0; fraI < fraPixels.length; fraI++) {
+      var fraLevel = Math.round(fraClamp01(fraPixels[fraI]) * 255);
+      fraImage.data[fraI * 4] = fraLevel;
+      fraImage.data[fraI * 4 + 1] = fraLevel;
+      fraImage.data[fraI * 4 + 2] = fraLevel;
+      fraImage.data[fraI * 4 + 3] = 255;
     }
-    return fraHtml + "</div>";
+    fraCtx.putImageData(fraImage, 0, 0);
   }
-
-  function fraSeed() {
-    var fraSeedPeople = [
-      [101, "Asha Verma", "Engineering"], [102, "Rohan Mehta", "Engineering"],
-      [103, "Meera Nair", "Design"], [104, "Karan Singh", "Sales"],
-      [105, "Priya Sharma", "Human Resources"], [106, "Arjun Patel", "Engineering"],
-      [107, "Sneha Reddy", "Design"], [108, "Vikram Rao", "Sales"]
-    ];
-    fraPeople = fraSeedPeople.map(function (fraRow) {
-      var fraFirst = fraPatternFromSeed(fraRow[0] * 7919);
-      return { id: fraRow[0], name: fraRow[1], department: fraRow[2], samples: [fraFirst, fraNoisyCopy(fraFirst, 0.05)] };
-    });
+  function fraDrawFeatures(fraCanvas, fraProcessed) {
+    if (!fraCanvas || !fraCanvas.getContext) { return; }
+    var fraCtx = fraCanvas.getContext("2d");
+    if (!fraCtx) { return; }
+    var fraImage = fraCtx.createImageData(8, 8);
+    for (var fraBy = 0; fraBy < 8; fraBy++) {
+      for (var fraBx = 0; fraBx < 8; fraBx++) {
+        var fraSum = 0;
+        for (var fraY = 0; fraY < 3; fraY++) {
+          for (var fraX = 0; fraX < 3; fraX++) {
+            fraSum += fraAt(fraProcessed, fraBx * 3 + fraX, fraBy * 3 + fraY);
+          }
+        }
+        var fraLevel = Math.round(fraClamp01(fraSum / 9) * 255);
+        var fraIndex = (fraBy * 8 + fraBx) * 4;
+        fraImage.data[fraIndex] = Math.round(fraLevel * 0.35);
+        fraImage.data[fraIndex + 1] = fraLevel;
+        fraImage.data[fraIndex + 2] = 255 - fraLevel;
+        fraImage.data[fraIndex + 3] = 255;
+      }
+    }
+    fraCtx.putImageData(fraImage, 0, 0);
   }
-
   function fraRenderPeople() {
     var fraHtml = "";
     fraPeople.forEach(function (fraPerson) {
-      fraHtml += "<div class=\"person\">" + fraHeatmapHtml(fraTemplate(fraPerson))
+      fraHtml += "<div class=\"person\"><canvas class=\"face fra-face\" width=\"24\" height=\"24\" data-seed=\""
+        + fraPerson.seed + "\" aria-label=\"Synthetic face of " + fraEscape(fraPerson.name) + "\"></canvas>"
         + "<h3>" + fraEscape(fraPerson.name) + "</h3><p class=\"meta\">" + fraPerson.id + " · "
-        + fraEscape(fraPerson.department) + " · samples " + fraPerson.samples.length + "</p></div>";
+        + fraEscape(fraPerson.department) + "<br>5 samples · 128-dim embedding</p></div>";
     });
     document.getElementById("fraPeople").innerHTML = fraHtml;
+    var fraCanvases = document.querySelectorAll(".fra-face");
+    for (var fraI = 0; fraI < fraCanvases.length; fraI++) {
+      var fraSeed = Number(fraCanvases[fraI].getAttribute("data-seed"));
+      fraDrawFace(fraCanvases[fraI], fraProcess(fraGenerate(fraSeed, 99, 0.02, 0, 0, false, 0, false)));
+    }
     var fraSelect = document.getElementById("fraScanPerson");
     fraSelect.innerHTML = fraPeople.map(function (fraPerson) {
       return "<option value=\"" + fraPerson.id + "\">" + fraEscape(fraPerson.name) + "</option>";
     }).join("");
   }
-
   function fraRenderAttendance() {
-    var fraRows = fraPeople.map(function (fraPerson) {
+    var fraNow = new Date();
+    var fraLate = fraNow.getHours() * 60 + fraNow.getMinutes() > 570;
+    var fraHtml = "<table><tr><th>Person</th><th>Department</th><th>Status</th><th>Confidence</th></tr>";
+    fraPeople.forEach(function (fraPerson) {
       var fraRecord = fraAttendance[fraPerson.id];
-      var fraStatus = fraRecord
-        ? "<span class=\"" + (fraRecord.late ? "late" : "present") + "\">" + (fraRecord.late ? "LATE" : "PRESENT") + " " + fraRecord.time + " · " + fraRecord.confidence.toFixed(2) + "%</span>"
-        : "<span class=\"absent\">ABSENT</span>";
-      return "<tr><td>" + fraPerson.id + "</td><td>" + fraEscape(fraPerson.name) + "</td><td>"
-        + fraEscape(fraPerson.department) + "</td><td>" + fraStatus + "</td></tr>";
-    }).join("");
-    document.getElementById("fraAttendance").innerHTML =
-      "<table><thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Status</th></tr></thead><tbody>"
-      + fraRows + "</tbody></table>";
-    var fraSessions = fraSeedSessions + 1;
-    var fraReportRows = fraPeople.map(function (fraPerson) {
-      var fraPresent = (fraSeedPresent[fraPerson.id] || 0) + (fraAttendance[fraPerson.id] ? 1 : 0);
-      var fraPercent = fraPresent * 100 / fraSessions;
-      return "<tr><td>" + fraEscape(fraPerson.name) + "</td><td>" + fraEscape(fraPerson.department)
-        + "</td><td>" + fraPresent + " of " + fraSessions + "</td><td>" + fraPercent.toFixed(2) + "%</td></tr>";
-    }).join("");
-    document.getElementById("fraReport").innerHTML =
-      "<table><thead><tr><th>Name</th><th>Department</th><th>Present</th><th>Percentage</th></tr></thead><tbody>"
-      + fraReportRows + "</tbody></table>";
+      var fraStatus = fraRecord ? (fraRecord.late ? "LATE" : "PRESENT") : "ABSENT";
+      var fraClass = fraRecord ? (fraRecord.late ? "late" : "present") : "absent";
+      fraHtml += "<tr><td>" + fraEscape(fraPerson.name) + "</td><td>" + fraEscape(fraPerson.department)
+        + "</td><td class=\"" + fraClass + "\">" + fraStatus + "</td><td>"
+        + (fraRecord ? fraRecord.confidence.toFixed(2) + "%" : "-") + "</td></tr>";
+    });
+    document.getElementById("fraAttendance").innerHTML = fraHtml + "</table>"
+      + "<p class=\"meta\">Late cutoff 09:30. Current time is " + (fraLate ? "after" : "before") + " the cutoff.</p>";
+    var fraReport = "<table><tr><th>Person</th><th>Seeded attendance</th><th>Punctuality</th><th>Flag</th></tr>";
+    fraPeople.forEach(function (fraPerson) {
+      var fraPresent = fraSeedPresent[fraPerson.id] || 0;
+      var fraPercent = fraPresent * 10;
+      var fraPunctuality = fraSeedPunctuality[fraPerson.id] || 90;
+      fraReport += "<tr><td>" + fraEscape(fraPerson.name) + "</td><td>" + fraPercent.toFixed(2)
+        + "%</td><td>" + fraPunctuality + "</td><td>"
+        + (fraPercent < 85 ? "frequent absence" : fraPunctuality < 86 ? "watch punctuality" : "-") + "</td></tr>";
+    });
+    document.getElementById("fraReport").innerHTML = fraReport + "</table>";
   }
-
-  function fraHandleScan(fraScan, fraLabel) {
-    document.getElementById("fraScanPattern").innerHTML =
-      "<p class=\"meta\">" + fraEscape(fraLabel) + "</p>" + fraHeatmapHtml(fraScan);
-    var fraMatches = fraRank(fraScan);
-    var fraHtml = "<h3>Top matches</h3>";
-    fraMatches.slice(0, 3).forEach(function (fraMatch, fraIndex) {
-      fraHtml += "<div class=\"bar-row\"><div>" + (fraIndex + 1) + ". " + fraEscape(fraMatch.person.name)
-        + " · confidence " + fraMatch.confidence.toFixed(2) + "% · distance " + fraMatch.distance.toFixed(2)
-        + " · cosine " + fraMatch.cosine.toFixed(2) + "</div><div class=\"bar-track\"><div class=\"bar-fill"
-        + (fraMatch.confidence >= fraThreshold ? " accept" : "") + "\" style=\"width:"
-        + fraMatch.confidence.toFixed(1) + "%\"></div></div></div>";
+  function fraDrawAnalytics() {
+    var fraCanvas = document.getElementById("fraAnalyticsCanvas");
+    if (!fraCanvas || !fraCanvas.getContext) { return; }
+    var fraCtx = fraCanvas.getContext("2d");
+    if (!fraCtx) { return; }
+    var fraW = fraCanvas.width;
+    var fraH = fraCanvas.height;
+    fraCtx.clearRect(0, 0, fraW, fraH);
+    fraCtx.fillStyle = "#8b949e";
+    fraCtx.font = "16px system-ui";
+    fraCtx.fillText("Department attendance by weekday (percent present)", 24, 28);
+    var fraDays = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+    var fraBarW = (fraW - 120) / 5;
+    fraWeekday.forEach(function (fraValue, fraI) {
+      var fraBarH = (fraH - 100) * fraValue / 100;
+      fraCtx.fillStyle = fraValue >= 92 ? "#3fb950" : fraValue >= 88 ? "#58a6ff" : "#d29922";
+      fraCtx.fillRect(60 + fraI * fraBarW, fraH - 50 - fraBarH, fraBarW - 24, fraBarH);
+      fraCtx.fillStyle = "#e6edf3";
+      fraCtx.fillText(fraDays[fraI] + " " + fraValue + "%", 60 + fraI * fraBarW, fraH - 24);
+    });
+  }
+  function fraFar(fraThresholdValue) {
+    if (!fraCalibration.impostor.length) { return 0; }
+    return fraCalibration.impostor.filter(function (fraS) { return fraS >= fraThresholdValue; }).length
+      * 100 / fraCalibration.impostor.length;
+  }
+  function fraFrr(fraThresholdValue) {
+    if (!fraCalibration.genuine.length) { return 0; }
+    return fraCalibration.genuine.filter(function (fraS) { return fraS < fraThresholdValue; }).length
+      * 100 / fraCalibration.genuine.length;
+  }
+  function fraCalibrate() {
+    fraCalibration.genuine = [];
+    fraCalibration.impostor = [];
+    fraPeople.forEach(function (fraPerson) {
+      for (var fraI = 0; fraI < 10; fraI++) {
+        var fraRandom = fraRng(700000 + fraPerson.id * 1009 + fraI * 97);
+        var fraRaw = fraGenerate(fraPerson.seed, 700000 + fraPerson.id * 1009 + fraI * 97, 0.05,
+          -0.09 + fraRandom() * 0.18, -0.45 + fraRandom() * 0.9, false, -0.2 + fraRandom() * 0.4, false);
+        fraRank(fraEmbed(fraRaw).embedding).forEach(function (fraMatch) {
+          if (fraMatch.person.id === fraPerson.id) {
+            fraCalibration.genuine.push(fraMatch.confidence);
+          } else {
+            fraCalibration.impostor.push(fraMatch.confidence);
+          }
+        });
+      }
+    });
+    for (var fraU = 0; fraU < 50; fraU++) {
+      var fraUnknown = fraGenerate(900000 + fraU * 15485863, 800000 + fraU * 131, 0.05, 0, 0, false, 0, false);
+      var fraRanked = fraRank(fraEmbed(fraUnknown).embedding);
+      if (fraRanked.length) { fraCalibration.impostor.push(fraRanked[0].confidence); }
+    }
+    var fraBestDiff = 1e9;
+    for (var fraT = 40; fraT <= 99; fraT += 0.5) {
+      var fraDiff = Math.abs(fraFar(fraT) - fraFrr(fraT));
+      if (fraDiff < fraBestDiff) {
+        fraBestDiff = fraDiff;
+        fraCalibration.eerThreshold = fraT;
+        fraCalibration.eer = (fraFar(fraT) + fraFrr(fraT)) / 2;
+      }
+    }
+    fraCalibration.recommended = Math.max(55, Math.min(96, fraCalibration.eerThreshold + 2));
+    var fraGenuineMean = fraCalibration.genuine.reduce(function (fraA, fraB) { return fraA + fraB; }, 0)
+      / Math.max(1, fraCalibration.genuine.length);
+    var fraImpostorMean = fraCalibration.impostor.reduce(function (fraA, fraB) { return fraA + fraB; }, 0)
+      / Math.max(1, fraCalibration.impostor.length);
+    document.getElementById("fraCalibrationText").textContent =
+      "Genuine mean " + fraGenuineMean.toFixed(2) + "% versus impostor mean " + fraImpostorMean.toFixed(2)
+      + "%. EER " + fraCalibration.eer.toFixed(2) + "% at threshold " + fraCalibration.eerThreshold.toFixed(2)
+      + "%. Recommended adaptive threshold " + fraCalibration.recommended.toFixed(2) + "%.";
+    fraDrawRoc();
+    fraUpdateFarFrr();
+  }
+  function fraDrawRoc() {
+    var fraCanvas = document.getElementById("fraRocCanvas");
+    if (!fraCanvas || !fraCanvas.getContext) { return; }
+    var fraCtx = fraCanvas.getContext("2d");
+    if (!fraCtx) { return; }
+    var fraW = fraCanvas.width;
+    var fraH = fraCanvas.height;
+    var fraLeft = 64;
+    var fraBottom = fraH - 48;
+    var fraPlotW = fraW - 96;
+    var fraPlotH = fraH - 88;
+    fraCtx.clearRect(0, 0, fraW, fraH);
+    fraCtx.strokeStyle = "#30363d";
+    fraCtx.strokeRect(fraLeft, 24, fraPlotW, fraPlotH);
+    fraCtx.beginPath();
+    fraCtx.moveTo(fraLeft, fraBottom);
+    fraCtx.lineTo(fraLeft + fraPlotW, 24);
+    fraCtx.strokeStyle = "#8b949e";
+    fraCtx.stroke();
+    fraCtx.beginPath();
+    for (var fraT = 99; fraT >= 40; fraT -= 1) {
+      var fraX = fraLeft + fraFar(fraT) / 100 * fraPlotW;
+      var fraY = fraBottom - (100 - fraFrr(fraT)) / 100 * fraPlotH;
+      if (fraT === 99) { fraCtx.moveTo(fraX, fraY); } else { fraCtx.lineTo(fraX, fraY); }
+    }
+    fraCtx.strokeStyle = "#58a6ff";
+    fraCtx.lineWidth = 3;
+    fraCtx.stroke();
+    fraCtx.lineWidth = 1;
+    var fraMarkX = fraLeft + fraFar(fraThreshold) / 100 * fraPlotW;
+    var fraMarkY = fraBottom - (100 - fraFrr(fraThreshold)) / 100 * fraPlotH;
+    fraCtx.fillStyle = "#d29922";
+    fraCtx.beginPath();
+    fraCtx.arc(fraMarkX, fraMarkY, 6, 0, Math.PI * 2);
+    fraCtx.fill();
+    fraCtx.fillStyle = "#e6edf3";
+    fraCtx.font = "15px system-ui";
+    fraCtx.fillText("False accept rate", fraLeft + fraPlotW / 2 - 60, fraH - 14);
+    fraCtx.fillText("True accept", 8, 36);
+    fraCtx.fillText("EER " + fraCalibration.eer.toFixed(2) + "%", fraLeft + 12, 46);
+  }
+  function fraUpdateFarFrr() {
+    document.getElementById("fraThresholdValue").textContent = fraThreshold + "%";
+    document.getElementById("fraFarFrr").textContent =
+      "FAR " + fraFar(fraThreshold).toFixed(2) + "% · FRR " + fraFrr(fraThreshold).toFixed(2) + "%";
+    fraDrawRoc();
+  }
+  function fraHandleScan(fraRaw, fraLabel, fraMark) {
+    var fraResult = fraEmbed(fraRaw);
+    fraDrawFace(document.getElementById("fraRawCanvas"), fraRaw);
+    fraDrawFace(document.getElementById("fraProcessedCanvas"), fraResult.processed);
+    fraDrawFeatures(document.getElementById("fraFeatureCanvas"), fraResult.processed);
+    var fraRanked = fraRank(fraResult.embedding);
+    var fraHtml = "<p class=\"meta\">" + fraEscape(fraLabel) + "</p>";
+    fraRanked.slice(0, 3).forEach(function (fraMatch, fraI) {
+      var fraAccepted = fraI === 0 && fraMatch.confidence >= fraThreshold
+        && fraMatch.margin >= fraMarginThreshold;
+      fraHtml += "<div class=\"bar-row\"><div>" + (fraI + 1) + ". " + fraEscape(fraMatch.person.name)
+        + " · confidence " + fraMatch.confidence.toFixed(2) + "% · margin " + fraMatch.margin.toFixed(2)
+        + " · cosine " + fraMatch.score.toFixed(2) + "</div>"
+        + "<div class=\"bar-track\"><div class=\"bar-fill" + (fraAccepted ? " accept" : "")
+        + "\" style=\"width:" + fraMatch.confidence.toFixed(1) + "%\"></div></div>"
+        + "<div class=\"bar-track\" style=\"height:8px;margin-top:3px\"><div class=\"bar-fill margin\" style=\"width:"
+        + Math.min(100, fraMatch.margin * 3).toFixed(1) + "%\"></div></div></div>";
     });
     document.getElementById("fraMatches").innerHTML = fraHtml;
-    var fraBest = fraMatches[0];
-    var fraResult = document.getElementById("fraResult");
-    if (!fraBest || fraBest.confidence < fraThreshold) {
-      fraResult.textContent = "UNKNOWN face. Best confidence is below the 85.00% threshold. Attendance not marked.";
-      return;
+    var fraBest = fraRanked[0];
+    var fraMessage;
+    if (fraMark === false) {
+      fraMessage = "Preview only: best match " + (fraBest ? fraBest.person.name : "none")
+        + ". Press scan to mark attendance.";
+    } else if (!fraBest || fraBest.confidence < fraThreshold || fraBest.margin < fraMarginThreshold) {
+      fraMessage = "UNKNOWN or ambiguous face. Attendance not marked. Threshold " + fraThreshold
+        + "%, minimum margin " + fraMarginThreshold + ".";
+    } else if (fraAttendance[fraBest.person.id]) {
+      fraMessage = "Recognized " + fraBest.person.name + ". Attendance already marked today, duplicate prevented.";
+    } else {
+      var fraNow = new Date();
+      var fraLate = fraNow.getHours() * 60 + fraNow.getMinutes() > 570;
+      fraAttendance[fraBest.person.id] = { late: fraLate, confidence: fraBest.confidence };
+      fraMessage = "Recognized " + fraBest.person.name + " at " + fraBest.confidence.toFixed(2)
+        + "% confidence. Attendance marked " + (fraLate ? "LATE" : "PRESENT") + ".";
+      fraRenderAttendance();
     }
-    if (fraAttendance[fraBest.person.id]) {
-      fraResult.textContent = "Recognized " + fraBest.person.name + ". Attendance was already marked today, duplicate prevented.";
-      return;
-    }
-    var fraNow = new Date();
-    var fraLate = fraNow.getHours() * 60 + fraNow.getMinutes() > 9 * 60 + 30;
-    var fraTime = String(fraNow.getHours()).padStart(2, "0") + ":" + String(fraNow.getMinutes()).padStart(2, "0");
-    fraAttendance[fraBest.person.id] = { time: fraTime, late: fraLate, confidence: fraBest.confidence };
-    fraResult.textContent = "Recognized " + fraBest.person.name + ". Attendance marked "
-      + (fraLate ? "LATE" : "PRESENT") + " at " + fraTime + ".";
-    fraRenderAttendance();
+    document.getElementById("fraResult").textContent = fraMessage;
+    return fraMessage;
   }
-
+  function fraSelectedPerson() {
+    var fraId = Number(document.getElementById("fraScanPerson").value);
+    return fraPeople.filter(function (fraPerson) { return fraPerson.id === fraId; })[0] || fraPeople[0];
+  }
+  function fraScanSelected() {
+    var fraPerson = fraSelectedPerson();
+    var fraNoise = Number(document.getElementById("fraNoise").value) / 100;
+    var fraLighting = Number(document.getElementById("fraLighting").value) / 100;
+    var fraRandom = fraRng(Date.now() % 2147483647);
+    var fraRaw = fraGenerate(fraPerson.seed, Math.floor(Math.random() * 1000000000), fraNoise, fraLighting,
+      -0.45 + fraRandom() * 0.9, false, -0.2 + fraRandom() * 0.4, false);
+    return fraHandleScan(fraRaw, "Simulated scan of " + fraPerson.name + " with noise " + fraNoise.toFixed(2) + ".");
+  }
+  function fraScanUnknown() {
+    var fraNoise = Number(document.getElementById("fraNoise").value) / 100;
+    var fraBestRaw = null;
+    var fraBestConfidence = 101;
+    for (var fraI = 0; fraI < 24; fraI++) {
+      var fraSeed = 500000000 + fraI * 15485863 + Math.floor(Math.random() * 1000000);
+      var fraCandidate = fraGenerate(fraSeed, fraSeed + 17, fraNoise, 0, 0, false, 0, false);
+      var fraRanked = fraRank(fraEmbed(fraCandidate).embedding);
+      if (fraRanked.length && fraRanked[0].confidence < fraBestConfidence) {
+        fraBestConfidence = fraRanked[0].confidence;
+        fraBestRaw = fraCandidate;
+      }
+    }
+    return fraHandleScan(fraBestRaw, "Simulated scan of an unknown face.");
+  }
+  function fraLiveFrame(fraAction) {
+    var fraPerson = fraSelectedPerson();
+    var fraRaw;
+    if (fraAction === "BLINK") {
+      fraRaw = fraGenerate(fraPerson.seed, 5000, 0.02, 0, 0, true, 0, false);
+    } else if (fraAction === "TURN_LEFT") {
+      fraRaw = fraGenerate(fraPerson.seed, 5001, 0.02, 0, 0, false, -1, false);
+    } else if (fraAction === "SMILE") {
+      fraRaw = fraGenerate(fraPerson.seed, 5002, 0.02, 0, 0, false, 0, true);
+    } else {
+      fraRaw = fraGenerate(fraPerson.seed, 4242, 0.02, 0, 0, false, 0, false);
+    }
+    fraDrawFace(document.getElementById("fraLiveCanvas"), fraProcess(fraRaw));
+    return fraRaw;
+  }
+  function fraLiveAction(fraAction) {
+    var fraPrompt = document.getElementById("fraLivePrompt");
+    if (fraAction === "PHOTO") {
+      fraLiveFrame("NEUTRAL");
+      fraLiveStep = -1;
+      fraPrompt.textContent = "Liveness FAILED: static photo replay detected. Attendance not marked.";
+      return;
+    }
+    if (fraLiveStep < 0) {
+      fraPrompt.textContent = "Press start challenge first.";
+      return;
+    }
+    fraLiveFrame(fraAction);
+    if (fraAction !== fraLiveSequence[fraLiveStep]) {
+      fraLiveStep = -1;
+      fraPrompt.textContent = "Liveness FAILED: wrong action in the challenge sequence. Start again.";
+      return;
+    }
+    fraLiveStep++;
+    if (fraLiveStep >= fraLiveSequence.length) {
+      fraLiveStep = -1;
+      fraPrompt.textContent = "Liveness PASSED: blink, turn left, and smile verified. Running attendance scan.";
+      fraScanSelected();
+    } else {
+      fraPrompt.textContent = "Good. Next action: " + fraLiveSequence[fraLiveStep].replace("_", " ") + ".";
+    }
+  }
+  function fraSeedPeople() {
+    var fraRows = [
+      [101, "Asha Verma", "Engineering"], [102, "Rohan Mehta", "Engineering"],
+      [103, "Meera Nair", "Design"], [104, "Karan Singh", "Sales"],
+      [105, "Priya Sharma", "Human Resources"], [106, "Arjun Patel", "Engineering"],
+      [107, "Sneha Reddy", "Design"], [108, "Vikram Rao", "Sales"]
+    ];
+    fraPeople = fraRows.map(function (fraRow) { return fraMakePerson(fraRow[0], fraRow[1], fraRow[2]); });
+  }
   function fraInit() {
-    fraSeed();
+    fraSeedPeople();
     fraRenderPeople();
     fraRenderAttendance();
+    fraDrawAnalytics();
+    fraCalibrate();
+    var fraFirst = fraPeople[0];
+    fraDrawFace(document.getElementById("fraLiveCanvas"),
+      fraProcess(fraGenerate(fraFirst.seed, 4242, 0.02, 0, 0, false, 0, false)));
+    fraHandleScan(fraGenerate(fraFirst.seed, 123456, 0.04, 0, 0, false, 0, false),
+      "Initial preview scan of " + fraFirst.name + ".", false);
     document.getElementById("fraNoise").addEventListener("input", function (fraEvent) {
-      document.getElementById("fraNoiseValue").textContent = (Number(fraEvent.target.value) / 100).toFixed(2);
+      document.getElementById("fraNoiseValue").textContent =
+        (Number(fraEvent.target.value) / 100).toFixed(2);
     });
-    document.getElementById("fraScan").addEventListener("click", function () {
-      var fraId = Number(document.getElementById("fraScanPerson").value);
-      var fraPerson = fraPeople.filter(function (fraP) { return fraP.id === fraId; })[0];
-      var fraNoise = Number(document.getElementById("fraNoise").value) / 100;
-      fraHandleScan(fraNoisyCopy(fraTemplate(fraPerson), fraNoise),
-        "Simulated scan of " + fraPerson.name + " with noise " + fraNoise.toFixed(2));
+    document.getElementById("fraLighting").addEventListener("input", function (fraEvent) {
+      document.getElementById("fraLightingValue").textContent =
+        (Number(fraEvent.target.value) / 100).toFixed(2);
     });
-    document.getElementById("fraScanUnknown").addEventListener("click", function () {
-      fraHandleScan(fraPatternFromSeed(Date.now() % 1000000000), "Simulated scan of an unknown face");
+    document.getElementById("fraThreshold").addEventListener("input", function (fraEvent) {
+      fraThreshold = Number(fraEvent.target.value);
+      fraUpdateFarFrr();
     });
+    document.getElementById("fraScan").addEventListener("click", fraScanSelected);
+    document.getElementById("fraScanUnknown").addEventListener("click", fraScanUnknown);
     document.getElementById("fraEnroll").addEventListener("click", function () {
       var fraId = Number(document.getElementById("fraNewId").value);
       var fraName = document.getElementById("fraNewName").value.trim();
       var fraDept = document.getElementById("fraNewDept").value.trim();
       var fraMsg = document.getElementById("fraEnrollMsg");
       if (!fraId || !fraName || !fraDept) {
-        fraMsg.textContent = "Enter an ID, name, and department.";
+        fraMsg.textContent = "Enter ID, name, and department.";
         return;
       }
-      if (fraPeople.some(function (fraP) { return fraP.id === fraId; })) {
+      if (fraPeople.some(function (fraPerson) { return fraPerson.id === fraId; })) {
         fraMsg.textContent = "ID " + fraId + " is already enrolled.";
         return;
       }
-      fraPeople.push({ id: fraId, name: fraName, department: fraDept, samples: [fraPatternFromSeed(fraId * 7919)] });
-      fraMsg.textContent = "Enrolled " + fraName + " with a generated face pattern.";
+      fraPeople.push(fraMakePerson(fraId, fraName, fraDept));
       fraRenderPeople();
       fraRenderAttendance();
+      fraCalibrate();
+      fraMsg.textContent = "Enrolled " + fraName + " with five synthetic samples.";
     });
+    document.getElementById("fraLiveStart").addEventListener("click", function () {
+      fraLiveStep = 0;
+      fraLiveFrame("NEUTRAL");
+      document.getElementById("fraLivePrompt").textContent = "Challenge started. First action: BLINK.";
+    });
+    document.getElementById("fraLiveBlink").addEventListener("click", function () { fraLiveAction("BLINK"); });
+    document.getElementById("fraLiveTurn").addEventListener("click", function () { fraLiveAction("TURN_LEFT"); });
+    document.getElementById("fraLiveSmile").addEventListener("click", function () { fraLiveAction("SMILE"); });
+    document.getElementById("fraLivePhoto").addEventListener("click", function () { fraLiveAction("PHOTO"); });
   }
-
-  if (typeof document !== "undefined" && document.getElementById) {
-    fraInit();
-  }
+  fraInit();
 })();
 </script>
 </body>
