@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P9 Face Recognition Attendance — Demo</title>
+<style>
+  :root { color-scheme: dark; --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --green:#3fb950; --amber:#d29922; --red:#f85149; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  header, main, footer { max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
+  h1 { margin-bottom: 4px; }
+  .sub { color: var(--muted); margin-top: 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { background:#21262d; padding:2px 6px; border-radius:6px; font-size:.85em; }
+  footer { color: var(--muted); font-size:.9rem; }
+  .panel { background: var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin:16px 0; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  input, select, button { font: inherit; padding:8px 12px; border-radius:8px; border:1px solid var(--border); background:#21262d; color:var(--text); }
+  button { cursor:pointer; }
+  button:hover { border-color: var(--accent); }
+  .layout { display:grid; grid-template-columns: 3fr 2fr; gap:16px; align-items:start; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap:12px; margin-top:12px; }
+  .person { background:#21262d; border:1px solid var(--border); border-radius:10px; padding:12px; }
+  .person h3 { margin:8px 0 2px; font-size:.95rem; }
+  .meta { color:var(--muted); font-size:.85rem; margin:0; }
+  .heatmap { display:grid; grid-template-columns: repeat(4, 1fr); gap:3px; }
+  .cell { aspect-ratio: 1; border-radius:3px; }
+  .msg { color: var(--amber); min-height: 1.2em; }
+  .bar-row { margin:8px 0; }
+  .bar-track { background:#21262d; border-radius:6px; height:14px; overflow:hidden; }
+  .bar-fill { height:100%; background:var(--accent); }
+  .bar-fill.accept { background:var(--green); }
+  table { width:100%; border-collapse:collapse; font-size:.92rem; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--border); }
+  .present { color:var(--green); font-weight:600; }
+  .late { color:var(--amber); font-weight:600; }
+  .absent { color:var(--muted); }
+  .jrv-badge { display:flex; align-items:center; gap:14px; background:var(--card,#161b22); border:1px solid var(--border,#30363d); border-radius:12px; padding:8px 16px; margin:14px 0 0; }
+  #jrvBadgeCanvas { width:220px; height:84px; display:block; flex:none; }
+  .jrv-badge p { margin:0; color:var(--muted,#8b949e); font-size:.9rem; }
+  .jrv-badge strong { color:var(--text,#e6edf3); }
+</style>
+</head>
+<body>
+<header>
+  <h1>P9 · Face Recognition Attendance</h1>
+  <p class="sub">Demo mirroring <code>P9_Face_Recognition_Attendance.java</code>: enroll people with 16-dimension face patterns, scan a simulated face with adjustable noise, and watch Euclidean distance, cosine similarity, and confidence decide the match against an 85 percent threshold. Accepted scans mark attendance once per day, late after 09:30. The patterns stand in for extracted face embeddings. There is no camera and no OpenCV in this demo or the Java program.</p>
+  <p><a href="index.html">Back to all projects</a> · <a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P9_Face_Recognition_Attendance.java">View Java code</a></p>
+  <div class="jrv-badge">
+    <canvas id="jrvBadgeCanvas" data-rank="9" aria-label="Rank pillar 9 of 12 highlighted"></canvas>
+    <p><strong>Rank P9 of 12 &middot; Advanced+</strong><br>Highlighted pillar among all twelve projects, P1 to P12. Taller and brighter means higher ranking. <a href="index.html">See the full 3D ranking</a></p>
+  </div>
+</header>
+<main>
+  <div class="layout">
+    <section class="panel">
+      <h2>Enrolled people and face patterns</h2>
+      <p class="sub">Each 4 by 4 heatmap is one 16-dimension pattern template, the average of that person samples.</p>
+      <div id="fraPeople" class="grid"></div>
+      <h3>Enroll a person</h3>
+      <div class="row">
+        <input id="fraNewId" type="number" min="1" placeholder="ID" aria-label="New person ID">
+        <input id="fraNewName" type="text" placeholder="Name" aria-label="New person name">
+        <input id="fraNewDept" type="text" placeholder="Department" aria-label="New person department">
+        <button id="fraEnroll" type="button">Enroll</button>
+      </div>
+      <p id="fraEnrollMsg" class="msg"></p>
+    </section>
+    <section class="panel">
+      <h2>Scan a face</h2>
+      <div class="row">
+        <select id="fraScanPerson" aria-label="Person to simulate"></select>
+        <label>Noise <input id="fraNoise" type="range" min="0" max="50" value="8" aria-label="Scan noise"> <span id="fraNoiseValue">0.08</span></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button id="fraScan" type="button">Scan simulated face</button>
+        <button id="fraScanUnknown" type="button">Scan unknown face</button>
+      </div>
+      <div id="fraScanPattern" style="max-width:160px;margin-top:14px"></div>
+      <div id="fraMatches"></div>
+      <p id="fraResult" class="msg"></p>
+    </section>
+  </div>
+  <section class="panel">
+    <h2>Today attendance</h2>
+    <div id="fraAttendance"></div>
+    <h3>Monthly summary (seeded history plus today)</h3>
+    <div id="fraReport"></div>
+  </section>
+  <noscript><p class="sub">JavaScript is disabled, so the interactive demo cannot run. The Java program provides the same enrollment, recognition, and attendance flow in the terminal.</p></noscript>
+</main>
+<footer>
+  <p>JavaScript recreation mirroring the Java program. Patterns stand in for face embeddings; no camera, no OpenCV. Licensed under the MIT License.</p>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="projects-data.js?v=5"></script>
+<script src="rank-badge.js?v=5"></script>
+<script>
+"use strict";
+(function () {
+  var fraDimensions = 16;
+  var fraThreshold = 85;
+  var fraSeedPresent = { 101: 9, 102: 8, 103: 10, 104: 9, 105: 8, 106: 10, 107: 9, 108: 10 };
+  var fraSeedSessions = 10;
+  var fraPeople = [];
+  var fraAttendance = {};
+
+  function fraJavaRandom(fraSeed) {
+    var fraState = (BigInt(fraSeed) ^ 0x5DEECE66Dn) & ((1n << 48n) - 1n);
+    function fraNext(fraBits) {
+      fraState = (fraState * 0x5DEECE66Dn + 0xBn) & ((1n << 48n) - 1n);
+      return Number(fraState >> BigInt(48 - fraBits));
+    }
+    return function () {
+      return (fraNext(26) * 134217728 + fraNext(27)) / 9007199254740992;
+    };
+  }
+
+  function fraPatternFromSeed(fraSeed) {
+    var fraRandom = fraJavaRandom(fraSeed);
+    var fraVector = [];
+    for (var fraI = 0; fraI < fraDimensions; fraI++) {
+      fraVector.push(fraRandom() * 2 - 1);
+    }
+    return fraVector;
+  }
+
+  function fraClamp(fraValue) {
+    return Math.max(-1, Math.min(1, fraValue));
+  }
+
+  function fraNoisyCopy(fraBase, fraNoise) {
+    var fraVector = [];
+    for (var fraI = 0; fraI < fraDimensions; fraI++) {
+      var fraU = Math.max(Math.random(), 1e-9);
+      var fraGaussian = Math.sqrt(-2 * Math.log(fraU)) * Math.cos(2 * Math.PI * Math.random());
+      fraVector.push(fraClamp(fraBase[fraI] + fraGaussian * fraNoise));
+    }
+    return fraVector;
+  }
+
+  function fraTemplate(fraPerson) {
+    var fraAverage = [];
+    for (var fraI = 0; fraI < fraDimensions; fraI++) {
+      var fraSum = 0;
+      for (var fraS = 0; fraS < fraPerson.samples.length; fraS++) {
+        fraSum += fraPerson.samples[fraS][fraI];
+      }
+      fraAverage.push(fraSum / fraPerson.samples.length);
+    }
+    return fraAverage;
+  }
+
+  function fraDistance(fraA, fraB) {
+    var fraSum = 0;
+    for (var fraI = 0; fraI < fraDimensions; fraI++) {
+      var fraDiff = fraA[fraI] - fraB[fraI];
+      fraSum += fraDiff * fraDiff;
+    }
+    return Math.sqrt(fraSum);
+  }
+
+  function fraCosine(fraA, fraB) {
+    var fraDot = 0;
+    var fraNormA = 0;
+    var fraNormB = 0;
+    for (var fraI = 0; fraI < fraDimensions; fraI++) {
+      fraDot += fraA[fraI] * fraB[fraI];
+      fraNormA += fraA[fraI] * fraA[fraI];
+      fraNormB += fraB[fraI] * fraB[fraI];
+    }
+    if (fraNormA === 0 || fraNormB === 0) {
+      return 0;
+    }
+    return fraDot / (Math.sqrt(fraNormA) * Math.sqrt(fraNormB));
+  }
+
+  function fraRank(fraScan) {
+    var fraMatches = fraPeople.map(function (fraPerson) {
+      var fraTemplateVector = fraTemplate(fraPerson);
+      var fraCos = fraCosine(fraScan, fraTemplateVector);
+      return {
+        person: fraPerson,
+        distance: fraDistance(fraScan, fraTemplateVector),
+        cosine: fraCos,
+        confidence: Math.max(0, Math.min(100, fraCos * 100))
+      };
+    });
+    fraMatches.sort(function (fraX, fraY) { return fraY.confidence - fraX.confidence; });
+    return fraMatches;
+  }
+
+  function fraEscape(fraText) {
+    return String(fraText).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function fraHeatmapHtml(fraVector) {
+    var fraHtml = "<div class=\"heatmap\">";
+    for (var fraI = 0; fraI < fraDimensions; fraI++) {
+      var fraLevel = Math.round((fraVector[fraI] + 1) / 2 * 255);
+      fraHtml += "<div class=\"cell\" style=\"background:rgb(" + fraLevel + "," + Math.round(fraLevel * 0.62) + "," + (255 - fraLevel) + ")\"></div>";
+    }
+    return fraHtml + "</div>";
+  }
+
+  function fraSeed() {
+    var fraSeedPeople = [
+      [101, "Asha Verma", "Engineering"], [102, "Rohan Mehta", "Engineering"],
+      [103, "Meera Nair", "Design"], [104, "Karan Singh", "Sales"],
+      [105, "Priya Sharma", "Human Resources"], [106, "Arjun Patel", "Engineering"],
+      [107, "Sneha Reddy", "Design"], [108, "Vikram Rao", "Sales"]
+    ];
+    fraPeople = fraSeedPeople.map(function (fraRow) {
+      var fraFirst = fraPatternFromSeed(fraRow[0] * 7919);
+      return { id: fraRow[0], name: fraRow[1], department: fraRow[2], samples: [fraFirst, fraNoisyCopy(fraFirst, 0.05)] };
+    });
+  }
+
+  function fraRenderPeople() {
+    var fraHtml = "";
+    fraPeople.forEach(function (fraPerson) {
+      fraHtml += "<div class=\"person\">" + fraHeatmapHtml(fraTemplate(fraPerson))
+        + "<h3>" + fraEscape(fraPerson.name) + "</h3><p class=\"meta\">" + fraPerson.id + " · "
+        + fraEscape(fraPerson.department) + " · samples " + fraPerson.samples.length + "</p></div>";
+    });
+    document.getElementById("fraPeople").innerHTML = fraHtml;
+    var fraSelect = document.getElementById("fraScanPerson");
+    fraSelect.innerHTML = fraPeople.map(function (fraPerson) {
+      return "<option value=\"" + fraPerson.id + "\">" + fraEscape(fraPerson.name) + "</option>";
+    }).join("");
+  }
+
+  function fraRenderAttendance() {
+    var fraRows = fraPeople.map(function (fraPerson) {
+      var fraRecord = fraAttendance[fraPerson.id];
+      var fraStatus = fraRecord
+        ? "<span class=\"" + (fraRecord.late ? "late" : "present") + "\">" + (fraRecord.late ? "LATE" : "PRESENT") + " " + fraRecord.time + " · " + fraRecord.confidence.toFixed(2) + "%</span>"
+        : "<span class=\"absent\">ABSENT</span>";
+      return "<tr><td>" + fraPerson.id + "</td><td>" + fraEscape(fraPerson.name) + "</td><td>"
+        + fraEscape(fraPerson.department) + "</td><td>" + fraStatus + "</td></tr>";
+    }).join("");
+    document.getElementById("fraAttendance").innerHTML =
+      "<table><thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Status</th></tr></thead><tbody>"
+      + fraRows + "</tbody></table>";
+    var fraSessions = fraSeedSessions + 1;
+    var fraReportRows = fraPeople.map(function (fraPerson) {
+      var fraPresent = (fraSeedPresent[fraPerson.id] || 0) + (fraAttendance[fraPerson.id] ? 1 : 0);
+      var fraPercent = fraPresent * 100 / fraSessions;
+      return "<tr><td>" + fraEscape(fraPerson.name) + "</td><td>" + fraEscape(fraPerson.department)
+        + "</td><td>" + fraPresent + " of " + fraSessions + "</td><td>" + fraPercent.toFixed(2) + "%</td></tr>";
+    }).join("");
+    document.getElementById("fraReport").innerHTML =
+      "<table><thead><tr><th>Name</th><th>Department</th><th>Present</th><th>Percentage</th></tr></thead><tbody>"
+      + fraReportRows + "</tbody></table>";
+  }
+
+  function fraHandleScan(fraScan, fraLabel) {
+    document.getElementById("fraScanPattern").innerHTML =
+      "<p class=\"meta\">" + fraEscape(fraLabel) + "</p>" + fraHeatmapHtml(fraScan);
+    var fraMatches = fraRank(fraScan);
+    var fraHtml = "<h3>Top matches</h3>";
+    fraMatches.slice(0, 3).forEach(function (fraMatch, fraIndex) {
+      fraHtml += "<div class=\"bar-row\"><div>" + (fraIndex + 1) + ". " + fraEscape(fraMatch.person.name)
+        + " · confidence " + fraMatch.confidence.toFixed(2) + "% · distance " + fraMatch.distance.toFixed(2)
+        + " · cosine " + fraMatch.cosine.toFixed(2) + "</div><div class=\"bar-track\"><div class=\"bar-fill"
+        + (fraMatch.confidence >= fraThreshold ? " accept" : "") + "\" style=\"width:"
+        + fraMatch.confidence.toFixed(1) + "%\"></div></div></div>";
+    });
+    document.getElementById("fraMatches").innerHTML = fraHtml;
+    var fraBest = fraMatches[0];
+    var fraResult = document.getElementById("fraResult");
+    if (!fraBest || fraBest.confidence < fraThreshold) {
+      fraResult.textContent = "UNKNOWN face. Best confidence is below the 85.00% threshold. Attendance not marked.";
+      return;
+    }
+    if (fraAttendance[fraBest.person.id]) {
+      fraResult.textContent = "Recognized " + fraBest.person.name + ". Attendance was already marked today, duplicate prevented.";
+      return;
+    }
+    var fraNow = new Date();
+    var fraLate = fraNow.getHours() * 60 + fraNow.getMinutes() > 9 * 60 + 30;
+    var fraTime = String(fraNow.getHours()).padStart(2, "0") + ":" + String(fraNow.getMinutes()).padStart(2, "0");
+    fraAttendance[fraBest.person.id] = { time: fraTime, late: fraLate, confidence: fraBest.confidence };
+    fraResult.textContent = "Recognized " + fraBest.person.name + ". Attendance marked "
+      + (fraLate ? "LATE" : "PRESENT") + " at " + fraTime + ".";
+    fraRenderAttendance();
+  }
+
+  function fraInit() {
+    fraSeed();
+    fraRenderPeople();
+    fraRenderAttendance();
+    document.getElementById("fraNoise").addEventListener("input", function (fraEvent) {
+      document.getElementById("fraNoiseValue").textContent = (Number(fraEvent.target.value) / 100).toFixed(2);
+    });
+    document.getElementById("fraScan").addEventListener("click", function () {
+      var fraId = Number(document.getElementById("fraScanPerson").value);
+      var fraPerson = fraPeople.filter(function (fraP) { return fraP.id === fraId; })[0];
+      var fraNoise = Number(document.getElementById("fraNoise").value) / 100;
+      fraHandleScan(fraNoisyCopy(fraTemplate(fraPerson), fraNoise),
+        "Simulated scan of " + fraPerson.name + " with noise " + fraNoise.toFixed(2));
+    });
+    document.getElementById("fraScanUnknown").addEventListener("click", function () {
+      fraHandleScan(fraPatternFromSeed(Date.now() % 1000000000), "Simulated scan of an unknown face");
+    });
+    document.getElementById("fraEnroll").addEventListener("click", function () {
+      var fraId = Number(document.getElementById("fraNewId").value);
+      var fraName = document.getElementById("fraNewName").value.trim();
+      var fraDept = document.getElementById("fraNewDept").value.trim();
+      var fraMsg = document.getElementById("fraEnrollMsg");
+      if (!fraId || !fraName || !fraDept) {
+        fraMsg.textContent = "Enter an ID, name, and department.";
+        return;
+      }
+      if (fraPeople.some(function (fraP) { return fraP.id === fraId; })) {
+        fraMsg.textContent = "ID " + fraId + " is already enrolled.";
+        return;
+      }
+      fraPeople.push({ id: fraId, name: fraName, department: fraDept, samples: [fraPatternFromSeed(fraId * 7919)] });
+      fraMsg.textContent = "Enrolled " + fraName + " with a generated face pattern.";
+      fraRenderPeople();
+      fraRenderAttendance();
+    });
+  }
+
+  if (typeof document !== "undefined" && document.getElementById) {
+    fraInit();
+  }
+})();
+</script>
+</body>
+</html>
