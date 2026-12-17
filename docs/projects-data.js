@@ -108,8 +108,8 @@
       status: "complete",
       code: "P10_Hotel_Booking_System.java",
       demo: "hotel-booking-system.html",
-      description: "Rooms by type with amenities and capacity, date availability with correct overlap rules, seasonal and weekend pricing, guests, reservations with modify, cancel fees, waitlist promotion, check-in and check-out, housekeeping, extra services, exact paise billing with GST and partial payments, occupancy, ADR, and RevPAR reports. Guests and reservations persist through a repository layer to a CSV data file designed for a later JDBC swap; no database claim.",
-      tags: ["date logic", "repository layer", "file persistence", "revenue reports"]
+      description: "Enhanced hotel system: dynamic pricing from demand forecast, lead time, length of stay, and loyalty tier with every factor explained, 30-day revenue forecast with recommended prices and overbooking walk risk, smart and group room allocation, loyalty points earn and redeem, housekeeping task scheduling, maintenance blocks, and simulated direct, OTA, walk-in, and corporate channels with commission and net revenue. Three.js 3D building demo with room status by date. CSV repository persistence designed for a later JDBC swap; channels simulated, no live OTA, payment, or database claim.",
+      tags: ["dynamic pricing", "revenue forecast", "Three.js building", "loyalty"]
     },
     {
       rank: 11,
