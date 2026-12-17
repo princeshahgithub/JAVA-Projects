@@ -83,11 +83,11 @@
       name: "E-commerce System",
       level: "Advanced",
       tier: 4,
-      status: "upcoming",
-      code: "",
-      demo: "",
-      description: "Planned next in the twelve-project roadmap: catalog, cart, checkout, orders, inventory, and discounts.",
-      tags: ["collections", "domain modeling"]
+      status: "complete",
+      code: "P8_Ecommerce_System.java",
+      demo: "ecommerce-system.html",
+      description: "Catalog, search, filter, sort, cart, coupons, checkout with GST and delivery rules, orders, cancellation with stock restore, wishlist, reviews, admin restock, and sales statistics. Self-contained Java core logic in layered classes, no web framework.",
+      tags: ["domain modeling", "collections", "money math", "layered design"]
     },
     {
       rank: 9,

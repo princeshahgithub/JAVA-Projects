@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P8 E-commerce System — Demo</title>
+<style>
+  :root { color-scheme: dark; --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --green:#3fb950; --amber:#d29922; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  header, main, footer { max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
+  h1 { margin-bottom: 4px; }
+  .sub { color: var(--muted); margin-top: 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { background:#21262d; padding:2px 6px; border-radius:6px; font-size:.85em; }
+  footer { color: var(--muted); font-size:.9rem; }
+  .panel { background: var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin:16px 0; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  input, select, button { font: inherit; padding:8px 12px; border-radius:8px; border:1px solid var(--border); background:#21262d; color:var(--text); }
+  button { cursor:pointer; }
+  button:hover { border-color: var(--accent); }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .layout { display:grid; grid-template-columns: 2fr 1fr; gap:16px; align-items:start; }
+  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
+  .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap:12px; margin-top:12px; }
+  .product { background:#21262d; border:1px solid var(--border); border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:6px; }
+  .product h3 { margin:0; font-size:1rem; }
+  .product p { color:var(--muted); margin:0; flex:1; font-size:.9rem; }
+  .price { font-weight:700; color:var(--green); }
+  .meta { color:var(--muted); font-size:.85rem; }
+  .msg { color: var(--amber); min-height: 1.2em; }
+  .cartline { display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid var(--border); }
+  .totals p { margin:4px 0; display:flex; justify-content:space-between; }
+  .jrv-badge { display:flex; align-items:center; gap:14px; background:var(--card,#161b22); border:1px solid var(--border,#30363d); border-radius:12px; padding:8px 16px; margin:14px 0 0; }
+  #jrvBadgeCanvas { width:220px; height:84px; display:block; flex:none; }
+  .jrv-badge p { margin:0; color:var(--muted,#8b949e); font-size:.9rem; }
+  .jrv-badge strong { color:var(--text,#e6edf3); }
+</style>
+</head>
+<body>
+<header>
+  <h1>P8 · E-commerce System</h1>
+  <p class="sub">Shop demo mirroring <code>P8_Ecommerce_System.java</code>: catalog, search, filter, sort, cart, coupons, checkout, orders, and wishlist. GST is 18 percent after discount. Delivery is Rs 79.00, free when the discounted subtotal is Rs 999.00 or more. Try coupons <code>WELCOME10</code>, <code>SAVE500</code>, and <code>FEST20</code>. This is a browser recreation with sample products, not a real store.</p>
+  <p><a href="index.html">Back to all projects</a> · <a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P8_Ecommerce_System.java">View Java code</a></p>
+  <div class="jrv-badge">
+    <canvas id="jrvBadgeCanvas" data-rank="8" aria-label="Rank pillar 8 of 12 highlighted"></canvas>
+    <p><strong>Rank P8 of 12 &middot; Advanced</strong><br>Highlighted pillar among all twelve projects, P1 to P12. Taller and brighter means higher ranking. <a href="index.html">See the full 3D ranking</a></p>
+  </div>
+</header>
+<main>
+  <div id="ecRoot"></div>
+  <div id="ecFallback" class="panel">
+    <h2>Sample catalog</h2>
+    <p class="sub">If the React CDN is unavailable or JavaScript is disabled, this static list remains. With React available it is replaced by the interactive shop.</p>
+    <ul>
+      <li>Wireless Headphones — Rs 2499.00</li>
+      <li>Smart Watch — Rs 3999.00</li>
+      <li>Bluetooth Speaker — Rs 1499.00</li>
+      <li>Mechanical Keyboard — Rs 2799.00</li>
+      <li>Air Fryer — Rs 5499.00</li>
+      <li>Java Programming Book — Rs 899.00</li>
+    </ul>
+  </div>
+  <noscript><p class="sub">JavaScript is disabled, so the static catalog above is shown.</p></noscript>
+</main>
+<footer>
+  <p>JavaScript recreation mirroring the Java program. Licensed under the MIT License.</p>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="projects-data.js?v=4"></script>
+<script src="rank-badge.js?v=4"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+"use strict";
+(function () {
+  var ecProductsSeed = [
+    { id: 101, name: "Wireless Headphones", category: "ELECTRONICS", pricePaise: 249900, stock: 25, rating: 4.5, reviews: 120, description: "Bluetooth over-ear headphones with noise reduction." },
+    { id: 102, name: "Smart Watch", category: "ELECTRONICS", pricePaise: 399900, stock: 18, rating: 4.4, reviews: 86, description: "Fitness tracking, heart rate, and notifications." },
+    { id: 103, name: "Bluetooth Speaker", category: "ELECTRONICS", pricePaise: 149900, stock: 30, rating: 4.3, reviews: 64, description: "Portable speaker with 12 hours of play time." },
+    { id: 104, name: "Mechanical Keyboard", category: "ELECTRONICS", pricePaise: 279900, stock: 12, rating: 4.7, reviews: 52, description: "Hot-swappable switches and aluminium frame." },
+    { id: 105, name: "Laptop Stand", category: "HOME", pricePaise: 129900, stock: 40, rating: 4.2, reviews: 38, description: "Adjustable aluminium stand for desks." },
+    { id: 106, name: "Desk Lamp", category: "HOME", pricePaise: 99900, stock: 22, rating: 4.1, reviews: 29, description: "LED lamp with three brightness levels." },
+    { id: 107, name: "Air Fryer", category: "HOME", pricePaise: 549900, stock: 8, rating: 4.6, reviews: 73, description: "5 litre air fryer with preset cooking modes." },
+    { id: 108, name: "Coffee Maker", category: "HOME", pricePaise: 329900, stock: 10, rating: 4.4, reviews: 47, description: "Drip coffee maker with a 1.2 litre carafe." },
+    { id: 109, name: "Yoga Mat", category: "FITNESS", pricePaise: 79900, stock: 50, rating: 4.3, reviews: 91, description: "6 mm anti-skid exercise mat." },
+    { id: 110, name: "Dumbbell Set", category: "FITNESS", pricePaise: 189900, stock: 15, rating: 4.6, reviews: 58, description: "Adjustable dumbbells from 2 kg to 10 kg." },
+    { id: 111, name: "Steel Water Bottle", category: "FITNESS", pricePaise: 49900, stock: 80, rating: 4.2, reviews: 140, description: "1 litre insulated steel bottle." },
+    { id: 112, name: "Running Shoes", category: "FASHION", pricePaise: 299900, stock: 20, rating: 4.5, reviews: 67, description: "Lightweight mesh running shoes." },
+    { id: 113, name: "Travel Backpack", category: "FASHION", pricePaise: 159900, stock: 28, rating: 4.4, reviews: 44, description: "30 litre water-resistant backpack with laptop sleeve." },
+    { id: 114, name: "Java Programming Book", category: "BOOKS", pricePaise: 89900, stock: 35, rating: 4.8, reviews: 112, description: "Core Java, OOP, collections, and concurrency." },
+    { id: 115, name: "Data Structures Book", category: "BOOKS", pricePaise: 74900, stock: 5, rating: 4.7, reviews: 63, description: "Algorithms and data structures with worked examples." }
+  ];
+  var ecCoupons = {
+    WELCOME10: { percentOff: 10, flatOffPaise: 0, minimumPaise: 0, maximumPaise: 100000, expired: false },
+    SAVE500: { percentOff: 0, flatOffPaise: 50000, minimumPaise: 300000, maximumPaise: 0, expired: false },
+    FEST20: { percentOff: 20, flatOffPaise: 0, minimumPaise: 500000, maximumPaise: 150000, expired: false },
+    OLDCODE: { percentOff: 15, flatOffPaise: 0, minimumPaise: 0, maximumPaise: 50000, expired: true }
+  };
+  function ecMoney(ecPaise) {
+    var ecRupees = Math.floor(ecPaise / 100);
+    var ecRemainder = Math.abs(ecPaise % 100);
+    return "Rs " + ecRupees + "." + (ecRemainder < 10 ? "0" : "") + ecRemainder;
+  }
+  function ecRoundHalfUp(ecNumerator, ecDenominator) {
+    return Math.floor((ecNumerator + ecDenominator / 2) / ecDenominator);
+  }
+  function ecSubtotal(ecProducts, ecCart) {
+    var ecTotal = 0;
+    ecProducts.forEach(function (ecProduct) {
+      var ecQty = ecCart[ecProduct.id] || 0;
+      ecTotal += ecProduct.pricePaise * ecQty;
+    });
+    return ecTotal;
+  }
+  function ecCouponError(ecCode, ecSubtotalPaise) {
+    var ecCoupon = ecCoupons[ecCode];
+    if (!ecCoupon) { return "Coupon " + ecCode + " is not valid."; }
+    if (ecCoupon.expired) { return "Coupon " + ecCode + " has expired."; }
+    if (ecSubtotalPaise < ecCoupon.minimumPaise) {
+      return "Coupon " + ecCode + " needs a subtotal of at least " + ecMoney(ecCoupon.minimumPaise) + ".";
+    }
+    return "";
+  }
+  function ecPrice(ecProducts, ecCart, ecCouponCode) {
+    var ecSub = ecSubtotal(ecProducts, ecCart);
+    var ecDiscount = 0;
+    var ecCoupon = ecCoupons[ecCouponCode];
+    if (ecCoupon && !ecCouponError(ecCouponCode, ecSub)) {
+      if (ecCoupon.percentOff > 0) {
+        ecDiscount = ecRoundHalfUp(ecSub * ecCoupon.percentOff, 100);
+      } else {
+        ecDiscount = ecCoupon.flatOffPaise;
+      }
+      if (ecCoupon.maximumPaise > 0) {
+        ecDiscount = Math.min(ecDiscount, ecCoupon.maximumPaise);
+      }
+      ecDiscount = Math.min(ecDiscount, ecSub);
+    }
+    var ecTaxable = ecSub - ecDiscount;
+    var ecGst = ecRoundHalfUp(ecTaxable * 18, 100);
+    var ecDelivery = ecTaxable === 0 || ecTaxable >= 99900 ? 0 : 7900;
+    return {
+      subtotalPaise: ecSub, discountPaise: ecDiscount, taxablePaise: ecTaxable,
+      gstPaise: ecGst, deliveryPaise: ecDelivery,
+      totalPaise: ecTaxable + ecGst + ecDelivery
+    };
+  }
+  function ecAddToCart(ecProducts, ecCart, ecProductId, ecQuantity) {
+    var ecProduct = null;
+    ecProducts.forEach(function (ecCandidate) {
+      if (ecCandidate.id === ecProductId) { ecProduct = ecCandidate; }
+    });
+    if (!ecProduct) { return "Product " + ecProductId + " was not found."; }
+    var ecRequested = (ecCart[ecProductId] || 0) + ecQuantity;
+    if (ecRequested > ecProduct.stock) {
+      return "Only " + ecProduct.stock + " unit(s) of " + ecProduct.name + " are in stock.";
+    }
+    ecCart[ecProductId] = ecRequested;
+    return ecProduct.name + " added to cart.";
+  }
+  function ecCheckout(ecState) {
+    var ecIds = Object.keys(ecState.cart);
+    if (ecIds.length === 0) { return null; }
+    var ecPriceResult = ecPrice(ecState.products, ecState.cart, ecState.couponCode);
+    var ecItems = [];
+    ecState.products.forEach(function (ecProduct) {
+      var ecQty = ecState.cart[ecProduct.id] || 0;
+      if (ecQty > 0) {
+        ecProduct.stock -= ecQty;
+        ecItems.push({ id: ecProduct.id, name: ecProduct.name, quantity: ecQty, unitPricePaise: ecProduct.pricePaise });
+      }
+    });
+    var ecOrder = {
+      id: "ORD-" + ecState.nextOrderNumber, items: ecItems,
+      couponCode: ecState.couponCode, subtotalPaise: ecPriceResult.subtotalPaise,
+      discountPaise: ecPriceResult.discountPaise, gstPaise: ecPriceResult.gstPaise,
+      deliveryPaise: ecPriceResult.deliveryPaise, totalPaise: ecPriceResult.totalPaise,
+      status: "PLACED"
+    };
+    ecState.nextOrderNumber += 1;
+    ecState.orders.push(ecOrder);
+    ecState.cart = {};
+    ecState.couponCode = "";
+    return ecOrder;
+  }
+  var ecApi = {
+    productsSeed: ecProductsSeed, coupons: ecCoupons, money: ecMoney,
+    price: ecPrice, addToCart: ecAddToCart, checkout: ecCheckout,
+    couponError: ecCouponError, subtotal: ecSubtotal
+  };
+  if (typeof window !== "undefined") { window.ecShop = ecApi; }
+  if (typeof module !== "undefined" && module.exports) { module.exports = ecApi; }
+  if (typeof document === "undefined" || typeof React === "undefined" ||
+      typeof ReactDOM === "undefined") {
+    return;
+  }
+  var ecH = React.createElement;
+  function EcApp() {
+    var ecProductsState = React.useState(function () {
+      return ecProductsSeed.map(function (ecProduct) {
+        return Object.assign({}, ecProduct);
+      });
+    });
+    var ecProducts = ecProductsState[0];
+    var ecSetProducts = ecProductsState[1];
+    var ecCartState = React.useState({});
+    var ecCart = ecCartState[0];
+    var ecSetCart = ecCartState[1];
+    var ecSearchState = React.useState("");
+    var ecSearch = ecSearchState[0];
+    var ecSetSearch = ecSearchState[1];
+    var ecCategoryState = React.useState("ALL");
+    var ecCategory = ecCategoryState[0];
+    var ecSetCategory = ecCategoryState[1];
+    var ecSortState = React.useState("featured");
+    var ecSort = ecSortState[0];
+    var ecSetSort = ecSortState[1];
+    var ecCouponInputState = React.useState("");
+    var ecCouponInput = ecCouponInputState[0];
+    var ecSetCouponInput = ecCouponInputState[1];
+    var ecCouponState = React.useState("");
+    var ecCouponCode = ecCouponState[0];
+    var ecSetCouponCode = ecCouponState[1];
+    var ecOrdersState = React.useState([]);
+    var ecOrders = ecOrdersState[0];
+    var ecSetOrders = ecOrdersState[1];
+    var ecWishlistState = React.useState([]);
+    var ecWishlist = ecWishlistState[0];
+    var ecSetWishlist = ecWishlistState[1];
+    var ecMsgState = React.useState("");
+    var ecMsg = ecMsgState[0];
+    var ecSetMsg = ecMsgState[1];
+    var ecNextOrderState = React.useState(1001);
+    var ecNextOrder = ecNextOrderState[0];
+    var ecSetNextOrder = ecNextOrderState[1];
+    var ecVisible = ecProducts.filter(function (ecProduct) {
+      var ecNeedle = ecSearch.toLowerCase();
+      var ecMatchesSearch = !ecNeedle ||
+        ecProduct.name.toLowerCase().indexOf(ecNeedle) !== -1 ||
+        ecProduct.category.toLowerCase().indexOf(ecNeedle) !== -1 ||
+        ecProduct.description.toLowerCase().indexOf(ecNeedle) !== -1;
+      var ecMatchesCategory = ecCategory === "ALL" || ecProduct.category === ecCategory;
+      return ecMatchesSearch && ecMatchesCategory;
+    });
+    if (ecSort === "priceAsc") {
+      ecVisible = ecVisible.slice().sort(function (ecA, ecB) { return ecA.pricePaise - ecB.pricePaise; });
+    } else if (ecSort === "priceDesc") {
+      ecVisible = ecVisible.slice().sort(function (ecA, ecB) { return ecB.pricePaise - ecA.pricePaise; });
+    } else if (ecSort === "rating") {
+      ecVisible = ecVisible.slice().sort(function (ecA, ecB) { return ecB.rating - ecA.rating; });
+    }
+    var ecPriceResult = ecPrice(ecProducts, ecCart, ecCouponCode);
+    var ecCartIds = Object.keys(ecCart);
+    function ecHandleAdd(ecProductId) {
+      var ecNextCart = Object.assign({}, ecCart);
+      var ecResult = ecAddToCart(ecProducts, ecNextCart, ecProductId, 1);
+      ecSetCart(ecNextCart);
+      ecSetMsg(ecResult);
+    }
+    function ecHandleQuantity(ecProductId, ecDelta) {
+      var ecNextCart = Object.assign({}, ecCart);
+      var ecNextQty = (ecNextCart[ecProductId] || 0) + ecDelta;
+      if (ecNextQty <= 0) {
+        delete ecNextCart[ecProductId];
+        ecSetCart(ecNextCart);
+        ecSetMsg("Item removed from cart.");
+        return;
+      }
+      var ecProduct = ecProducts.filter(function (ecCandidate) {
+        return ecCandidate.id === ecProductId;
+      })[0];
+      if (ecProduct && ecNextQty > ecProduct.stock) {
+        ecSetMsg("Only " + ecProduct.stock + " unit(s) of " + ecProduct.name + " are in stock.");
+        return;
+      }
+      ecNextCart[ecProductId] = ecNextQty;
+      ecSetCart(ecNextCart);
+    }
+    function ecHandleCoupon() {
+      var ecCode = ecCouponInput.trim().toUpperCase();
+      if (ecCartIds.length === 0) {
+        ecSetMsg("Add items to the cart before applying a coupon.");
+        return;
+      }
+      var ecError = ecCouponError(ecCode, ecPriceResult.subtotalPaise);
+      if (ecError) {
+        ecSetMsg(ecError);
+        return;
+      }
+      ecSetCouponCode(ecCode);
+      ecSetMsg("Coupon " + ecCode + " applied.");
+    }
+    function ecHandleCheckout() {
+      var ecState = {
+        products: ecProducts.map(function (ecProduct) {
+          return Object.assign({}, ecProduct);
+        }),
+        cart: Object.assign({}, ecCart), couponCode: ecCouponCode,
+        orders: ecOrders.slice(), nextOrderNumber: ecNextOrder
+      };
+      var ecOrder = ecCheckout(ecState);
+      if (!ecOrder) {
+        ecSetMsg("Your cart is empty. Add items before checkout.");
+        return;
+      }
+      ecSetProducts(ecState.products);
+      ecSetCart(ecState.cart);
+      ecSetCouponCode(ecState.couponCode);
+      ecSetOrders(ecState.orders);
+      ecSetNextOrder(ecState.nextOrderNumber);
+      ecSetMsg("Order " + ecOrder.id + " placed. Total paid " + ecMoney(ecOrder.totalPaise) + ".");
+    }
+    function ecHandleWishlist(ecProductId) {
+      if (ecWishlist.indexOf(ecProductId) !== -1) {
+        ecSetWishlist(ecWishlist.filter(function (ecId) { return ecId !== ecProductId; }));
+        ecSetMsg("Removed from wishlist.");
+      } else {
+        ecSetWishlist(ecWishlist.concat([ecProductId]));
+        ecSetMsg("Added to wishlist.");
+      }
+    }
+    var ecCards = ecVisible.map(function (ecProduct) {
+      return ecH("article", { key: ecProduct.id, className: "product" },
+        ecH("h3", null, ecProduct.name),
+        ecH("p", null, ecProduct.description),
+        ecH("span", { className: "price" }, ecMoney(ecProduct.pricePaise)),
+        ecH("span", { className: "meta" },
+          ecProduct.category + " · stock " + ecProduct.stock +
+          " · rating " + ecProduct.rating.toFixed(1) + " (" + ecProduct.reviews + " reviews)"),
+        ecH("div", { className: "row" },
+          ecH("button", {
+            type: "button", disabled: ecProduct.stock === 0,
+            onClick: function () { ecHandleAdd(ecProduct.id); }
+          }, ecProduct.stock === 0 ? "Out of stock" : "Add to cart"),
+          ecH("button", {
+            type: "button",
+            onClick: function () { ecHandleWishlist(ecProduct.id); }
+          }, ecWishlist.indexOf(ecProduct.id) !== -1 ? "Wishlisted" : "Wishlist")));
+    });
+    var ecCartLines = ecCartIds.map(function (ecIdText) {
+      var ecProduct = ecProducts.filter(function (ecCandidate) {
+        return String(ecCandidate.id) === ecIdText;
+      })[0];
+      if (!ecProduct) { return null; }
+      var ecQty = ecCart[ecIdText];
+      return ecH("div", { key: ecIdText, className: "cartline" },
+        ecH("span", null, ecProduct.name + " x " + ecQty),
+        ecH("span", null,
+          ecH("button", { type: "button", onClick: function () { ecHandleQuantity(ecProduct.id, -1); } }, "-"),
+          " ",
+          ecH("button", { type: "button", onClick: function () { ecHandleQuantity(ecProduct.id, 1); } }, "+"),
+          " " + ecMoney(ecProduct.pricePaise * ecQty)));
+    });
+    var ecOrderLines = ecOrders.map(function (ecOrder) {
+      return ecH("div", { key: ecOrder.id, className: "cartline" },
+        ecH("span", null, ecOrder.id + " · " + ecOrder.status +
+          (ecOrder.couponCode ? " · " + ecOrder.couponCode : "")),
+        ecH("strong", null, ecMoney(ecOrder.totalPaise)));
+    });
+    return ecH("div", { className: "layout" },
+      ecH("section", { className: "panel" },
+        ecH("h2", null, "Catalog"),
+        ecH("div", { className: "row" },
+          ecH("input", {
+            type: "text", placeholder: "Search products", "aria-label": "Search products",
+            value: ecSearch,
+            onChange: function (ecEvent) { ecSetSearch(ecEvent.target.value); }
+          }),
+          ecH("select", {
+            "aria-label": "Filter by category", value: ecCategory,
+            onChange: function (ecEvent) { ecSetCategory(ecEvent.target.value); }
+          },
+            ecH("option", { value: "ALL" }, "All categories"),
+            ecH("option", { value: "ELECTRONICS" }, "Electronics"),
+            ecH("option", { value: "HOME" }, "Home"),
+            ecH("option", { value: "FITNESS" }, "Fitness"),
+            ecH("option", { value: "BOOKS" }, "Books"),
+            ecH("option", { value: "FASHION" }, "Fashion")),
+          ecH("select", {
+            "aria-label": "Sort products", value: ecSort,
+            onChange: function (ecEvent) { ecSetSort(ecEvent.target.value); }
+          },
+            ecH("option", { value: "featured" }, "Featured"),
+            ecH("option", { value: "priceAsc" }, "Price low to high"),
+            ecH("option", { value: "priceDesc" }, "Price high to low"),
+            ecH("option", { value: "rating" }, "Rating high to low"))),
+        ecH("p", { className: "meta" }, "Showing " + ecVisible.length + " of " + ecProducts.length + " products."),
+        ecH("div", { className: "grid" }, ecCards.length ? ecCards :
+          ecH("p", { className: "sub" }, "No products matched."))),
+      ecH("aside", { className: "panel" },
+        ecH("h2", null, "Cart"),
+        ecH("p", { className: "msg", role: "status" }, ecMsg),
+        ecCartLines.length ? ecCartLines : ecH("p", { className: "sub" }, "Your cart is empty."),
+        ecH("div", { className: "row", style: { marginTop: "12px" } },
+          ecH("input", {
+            type: "text", placeholder: "Coupon code", "aria-label": "Coupon code",
+            value: ecCouponInput,
+            onChange: function (ecEvent) { ecSetCouponInput(ecEvent.target.value); }
+          }),
+          ecH("button", { type: "button", onClick: ecHandleCoupon }, "Apply coupon")),
+        ecH("div", { className: "totals" },
+          ecH("p", null, ecH("span", null, "Subtotal"), ecH("span", null, ecMoney(ecPriceResult.subtotalPaise))),
+          ecH("p", null, ecH("span", null, "Discount" + (ecCouponCode ? " (" + ecCouponCode + ")" : "")),
+            ecH("span", null, "-" + ecMoney(ecPriceResult.discountPaise))),
+          ecH("p", null, ecH("span", null, "GST (18%)"), ecH("span", null, ecMoney(ecPriceResult.gstPaise))),
+          ecH("p", null, ecH("span", null, "Delivery"),
+            ecH("span", null, ecPriceResult.deliveryPaise === 0 ? "Free" : ecMoney(ecPriceResult.deliveryPaise))),
+          ecH("p", null, ecH("strong", null, "Total"), ecH("strong", null, ecMoney(ecPriceResult.totalPaise)))),
+        ecH("button", {
+          type: "button", disabled: ecCartIds.length === 0, onClick: ecHandleCheckout
+        }, "Checkout"),
+        ecH("h3", null, "Wishlist"),
+        ecH("p", { className: "sub" }, ecWishlist.length
+          ? ecWishlist.map(function (ecId) {
+              var ecProduct = ecProducts.filter(function (ecCandidate) {
+                return ecCandidate.id === ecId;
+              })[0];
+              return ecProduct ? ecProduct.name : String(ecId);
+            }).join(", ")
+          : "Wishlist is empty."),
+        ecH("h3", null, "Orders"),
+        ecOrderLines.length ? ecOrderLines : ecH("p", { className: "sub" }, "No orders yet.")));
+  }
+  var ecRootElement = document.getElementById("ecRoot");
+  var ecFallbackElement = document.getElementById("ecFallback");
+  if (ecRootElement && ReactDOM.createRoot) {
+    ReactDOM.createRoot(ecRootElement).render(ecH(EcApp));
+    if (ecFallbackElement) { ecFallbackElement.style.display = "none"; }
+  }
+})();
+</script>
+</body>
+</html>
