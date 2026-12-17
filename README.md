@@ -15,6 +15,7 @@ The site is hosted on GitHub Pages, which serves static files only, so there is 
 - Three.js, also pinned on a CDN, draws the 3D ranking hero and the per-demo rank badges, with the fallback described above.
 - The four live demos keep their own vanilla JavaScript logic and load the shared project data for their rank badges.
 - Node.js is used only as local validation tooling, never as a server. With Node 18 or newer, run `node tools/validate-site.js` (or `npm run validate`) to check the shared data integrity, that code and demo links resolve to real files, and that the site files carry no comments, emojis, or browser-global name collisions. The validator has zero dependencies.
+- Local JavaScript assets are referenced with a version query string (for example `rank-badge.js?v=3`) so browsers fetch fresh code instead of serving a cached copy after an update. Whenever any file under `docs/` ending in `.js` changes, bump that version number in every HTML file that loads it; the validator enforces that local scripts stay versioned.
 
 ## Projects
 

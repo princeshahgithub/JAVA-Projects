@@ -76,13 +76,18 @@ function vsScanHtml(vsFile) {
     vsScanScript(vsLabel + " inline script " + vsIndex, vsMatch[1]);
     vsMatch = vsInlinePattern.exec(vsText);
   }
-  const vsRefPattern = /(?:href|src)="([^"]+)"/g;
+  const vsRefPattern = /(href|src)="([^"]+)"/g;
   vsMatch = vsRefPattern.exec(vsText);
   while (vsMatch) {
-    const vsRef = vsMatch[1];
+    const vsAttr = vsMatch[1];
+    const vsRef = vsMatch[2];
     if (!/^(https?:|mailto:|#)/.test(vsRef)) {
-      const vsTarget = path.join(vsDocs, vsRef.split("#")[0]);
+      const vsTarget = path.join(vsDocs, vsRef.split(/[?#]/)[0]);
       vsCheck(fs.existsSync(vsTarget), vsLabel + " local reference resolves: " + vsRef);
+      if (vsAttr === "src" && vsRef.split(/[?#]/)[0].endsWith(".js")) {
+        vsCheck(/\?v=\d+$/.test(vsRef),
+          vsLabel + " local script is cache-busted with a version query: " + vsRef);
+      }
     }
     vsMatch = vsRefPattern.exec(vsText);
   }
