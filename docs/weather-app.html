@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P7 Weather App — Demo</title>
+<style>
+  :root { color-scheme: dark; --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --green:#3fb950; --amber:#d29922; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  header, main, footer { max-width: 960px; margin: 0 auto; padding: 24px 20px; }
+  h1 { margin-bottom: 4px; }
+  .sub { color: var(--muted); margin-top: 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { background:#21262d; padding:2px 6px; border-radius:6px; font-size:.85em; }
+  footer { color: var(--muted); font-size:.9rem; }
+  .panel { background: var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin:16px 0; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  input, select, button { font: inherit; padding:8px 12px; border-radius:8px; border:1px solid var(--border); background:#21262d; color:var(--text); }
+  button { cursor:pointer; }
+  button:hover { border-color: var(--accent); }
+  .cards { display:grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap:12px; margin-top:12px; }
+  .stat { background:#21262d; border:1px solid var(--border); border-radius:10px; padding:12px; }
+  .stat .label { color:var(--muted); font-size:.8rem; }
+  .stat .value { font-size:1.25rem; font-weight:600; margin-top:2px; }
+  .forecast { display:grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap:12px; margin-top:12px; }
+  .alert { color: var(--amber); margin:4px 0; }
+  .msg { color: var(--muted); min-height: 1.2em; }
+  .fav { color: var(--green); }
+</style>
+</head>
+<body>
+<header>
+  <h1>P7 · Weather App</h1>
+  <p class="sub">Dashboard demo mirroring <code>P7_Weather_App.java</code>: city search, current conditions, 5-day forecast, unit toggle, compare, and favorites. Data shown is the same built-in sample dataset as the Java program, not live weather. The Java version can fetch live OpenWeatherMap data when <code>OPENWEATHER_API_KEY</code> is set.</p>
+  <p><a href="index.html">Back to all projects</a> · <a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P7_Weather_App.java">View Java code</a></p>
+</header>
+<main>
+  <section class="panel">
+    <div class="row">
+      <input id="waSearch" type="text" placeholder="Search city, e.g. mum" aria-label="Search city">
+      <button id="waSearchBtn" type="button">Search</button>
+      <select id="waCitySelect" aria-label="Select city"></select>
+      <button id="waUnitBtn" type="button">Units: Celsius, km/h</button>
+      <button id="waFavBtn" type="button">Add to favorites</button>
+    </div>
+    <p class="msg" id="waMsg"></p>
+    <h2 id="waCityTitle"></h2>
+    <div class="cards" id="waCards"></div>
+    <div id="waAlerts"></div>
+    <h3>5-day forecast</h3>
+    <div class="forecast" id="waForecast"></div>
+  </section>
+  <section class="panel">
+    <h2>Compare cities</h2>
+    <div class="row">
+      <select id="waCompareA" aria-label="First city"></select>
+      <select id="waCompareB" aria-label="Second city"></select>
+      <button id="waCompareBtn" type="button">Compare</button>
+    </div>
+    <p id="waCompareOut" class="msg"></p>
+  </section>
+  <section class="panel">
+    <h2>Favorites</h2>
+    <div id="waFavorites" class="msg">No favorite cities yet.</div>
+    <h2>Dataset statistics</h2>
+    <p id="waStats" class="msg"></p>
+  </section>
+</main>
+<footer>
+  <p>JavaScript recreation mirroring the Java program so you can try it in the browser. Sample data only, not live weather. Licensed under the MIT License.</p>
+</footer>
+<script>
+(function () {
+  "use strict";
+  var waCities = [
+    { city:"Mumbai", country:"India", temp:32, feels:36, humidity:78, pressure:1008, wind:44, dir:"SW", vis:6, cond:"Hazy", sunrise:"06:12", sunset:"18:08", fc:[["Today",33,27,"Hazy",20,78],["Tomorrow",32,27,"Rain showers",80,84],["Day 3",31,26,"Rain showers",75,86],["Day 4",32,27,"Cloudy",40,80],["Day 5",33,27,"Partly cloudy",30,76]] },
+    { city:"Delhi", country:"India", temp:30, feels:33, humidity:45, pressure:1010, wind:12, dir:"NW", vis:8, cond:"Clear", sunrise:"06:05", sunset:"17:58", fc:[["Today",31,19,"Clear",0,45],["Tomorrow",32,20,"Sunny",0,42],["Day 3",30,19,"Partly cloudy",10,48],["Day 4",29,18,"Cloudy",20,52],["Day 5",30,19,"Clear",5,46]] },
+    { city:"Bengaluru", country:"India", temp:27, feels:28, humidity:62, pressure:1014, wind:14, dir:"E", vis:10, cond:"Partly cloudy", sunrise:"06:08", sunset:"18:02", fc:[["Today",28,20,"Partly cloudy",20,62],["Tomorrow",28,20,"Cloudy",30,65],["Day 3",27,20,"Light rain",60,72],["Day 4",28,21,"Partly cloudy",25,63],["Day 5",29,21,"Sunny",10,58]] },
+    { city:"Chennai", country:"India", temp:34, feels:38, humidity:74, pressure:1009, wind:20, dir:"SE", vis:7, cond:"Humid and cloudy", sunrise:"05:58", sunset:"17:52", fc:[["Today",35,28,"Humid and cloudy",30,74],["Tomorrow",34,28,"Rain showers",70,80],["Day 3",33,27,"Rain showers",65,82],["Day 4",34,28,"Cloudy",40,76],["Day 5",35,28,"Partly cloudy",25,73]] },
+    { city:"Kolkata", country:"India", temp:31, feels:35, humidity:70, pressure:1007, wind:16, dir:"S", vis:6, cond:"Cloudy", sunrise:"05:52", sunset:"17:28", fc:[["Today",32,26,"Cloudy",35,70],["Tomorrow",31,26,"Rain showers",72,79],["Day 3",30,25,"Rain showers",68,81],["Day 4",31,26,"Cloudy",40,74],["Day 5",32,26,"Partly cloudy",30,71]] },
+    { city:"London", country:"United Kingdom", temp:14, feels:12, humidity:71, pressure:1018, wind:24, dir:"W", vis:9, cond:"Overcast", sunrise:"06:48", sunset:"17:12", fc:[["Today",15,9,"Overcast",40,71],["Tomorrow",14,8,"Light rain",65,76],["Day 3",13,7,"Rain",78,80],["Day 4",15,9,"Cloudy",35,70],["Day 5",16,10,"Partly cloudy",20,66]] },
+    { city:"New York", country:"United States", temp:18, feels:18, humidity:55, pressure:1020, wind:18, dir:"NE", vis:12, cond:"Clear", sunrise:"06:22", sunset:"17:44", fc:[["Today",19,11,"Clear",5,55],["Tomorrow",20,12,"Sunny",0,50],["Day 3",18,11,"Partly cloudy",15,57],["Day 4",17,10,"Cloudy",30,61],["Day 5",19,12,"Clear",10,54]] },
+    { city:"Tokyo", country:"Japan", temp:22, feels:23, humidity:66, pressure:1015, wind:15, dir:"S", vis:11, cond:"Partly cloudy", sunrise:"05:36", sunset:"17:08", fc:[["Today",23,17,"Partly cloudy",20,66],["Tomorrow",22,16,"Cloudy",35,70],["Day 3",21,16,"Light rain",62,75],["Day 4",23,17,"Partly cloudy",25,67],["Day 5",24,18,"Sunny",10,60]] },
+    { city:"Sydney", country:"Australia", temp:25, feels:26, humidity:58, pressure:1022, wind:26, dir:"NE", vis:14, cond:"Sunny", sunrise:"05:42", sunset:"19:18", fc:[["Today",26,18,"Sunny",5,58],["Tomorrow",27,19,"Sunny",0,54],["Day 3",25,18,"Partly cloudy",15,60],["Day 4",24,17,"Cloudy",30,64],["Day 5",26,18,"Sunny",10,57]] },
+    { city:"Dubai", country:"United Arab Emirates", temp:41, feels:44, humidity:28, pressure:1005, wind:22, dir:"NW", vis:9, cond:"Sunny and hot", sunrise:"06:18", sunset:"17:42", fc:[["Today",42,31,"Sunny and hot",0,28],["Tomorrow",41,31,"Sunny",0,30],["Day 3",40,30,"Sunny",0,32],["Day 4",41,31,"Sunny and hot",0,29],["Day 5",42,32,"Sunny and hot",0,27]] }
+  ];
+  var waImperial = false;
+  var waCurrent = waCities[0];
+  var waFavorites = [];
+  function waEl(waId) { return document.getElementById(waId); }
+  function waTemp(waC) { return waImperial ? (waC * 9 / 5 + 32).toFixed(1) + " F" : waC.toFixed(1) + " C"; }
+  function waWind(waKmh) { return waImperial ? (waKmh * 0.621371).toFixed(1) + " mph" : waKmh.toFixed(1) + " km/h"; }
+  function waCard(waLabel, waValue) {
+    return "<div class=\"stat\"><div class=\"label\">" + waLabel + "</div><div class=\"value\">" + waValue + "</div></div>";
+  }
+  function waAlertsFor(waC) {
+    var waOut = [];
+    if (waC.temp >= 40) { waOut.push("Heat alert: " + waC.city + " is at " + waTemp(waC.temp) + ". Stay hydrated and avoid midday sun."); }
+    if (waC.wind >= 40) { waOut.push("Wind alert: " + waC.city + " wind is " + waWind(waC.wind) + " from " + waC.dir + "."); }
+    waC.fc.forEach(function (waD) {
+      if (waD[4] >= 70) { waOut.push("Rain alert: " + waC.city + " has " + waD[4] + "% rain chance " + waD[0].toLowerCase() + " (" + waD[3] + ")."); }
+      if (waD[1] >= 40) { waOut.push("Heat alert: " + waC.city + " forecast high of " + waTemp(waD[1]) + " " + waD[0].toLowerCase() + "."); }
+    });
+    return waOut;
+  }
+  function waRender() {
+    var waC = waCurrent;
+    waEl("waCityTitle").textContent = waC.city + ", " + waC.country + " — " + waC.cond;
+    waEl("waCards").innerHTML =
+      waCard("Temperature", waTemp(waC.temp)) +
+      waCard("Feels like", waTemp(waC.feels)) +
+      waCard("Humidity", waC.humidity + "%") +
+      waCard("Pressure", waC.pressure + " hPa") +
+      waCard("Wind", waWind(waC.wind) + " " + waC.dir) +
+      waCard("Visibility", waC.vis.toFixed(1) + " km") +
+      waCard("Sunrise", waC.sunrise) +
+      waCard("Sunset", waC.sunset);
+    var waAlerts = waAlertsFor(waC);
+    waEl("waAlerts").innerHTML = waAlerts.map(function (waA) {
+      return "<p class=\"alert\">" + waA + "</p>";
+    }).join("");
+    waEl("waForecast").innerHTML = waC.fc.map(function (waD) {
+      return "<div class=\"stat\"><div class=\"label\">" + waD[0] + "</div><div class=\"value\">" +
+        waTemp(waD[1]) + " / " + waTemp(waD[2]) + "</div><div>" + waD[3] +
+        "</div><div class=\"label\">Rain " + waD[4] + "% · Humidity " + waD[5] + "%</div></div>";
+    }).join("");
+    waEl("waUnitBtn").textContent = waImperial ? "Units: Fahrenheit, mph" : "Units: Celsius, km/h";
+    waRenderFavorites();
+    waRenderStats();
+  }
+  function waRenderFavorites() {
+    if (waFavorites.length === 0) {
+      waEl("waFavorites").textContent = "No favorite cities yet.";
+      return;
+    }
+    waEl("waFavorites").innerHTML = waFavorites.map(function (waName) {
+      var waC = waCities.filter(function (waX) { return waX.city === waName; })[0];
+      return "<div class=\"fav\">" + waC.city + ", " + waC.country + ": " + waTemp(waC.temp) + ", " + waC.cond + "</div>";
+    }).join("");
+  }
+  function waRenderStats() {
+    var waHot = waCities.reduce(function (waA, waB) { return waB.temp > waA.temp ? waB : waA; });
+    var waCold = waCities.reduce(function (waA, waB) { return waB.temp < waA.temp ? waB : waA; });
+    var waHumid = waCities.reduce(function (waA, waB) { return waB.humidity > waA.humidity ? waB : waA; });
+    var waAvg = waCities.reduce(function (waS, waC) { return waS + waC.temp; }, 0) / waCities.length;
+    waEl("waStats").textContent = "Hottest: " + waHot.city + " at " + waTemp(waHot.temp) +
+      " · Coldest: " + waCold.city + " at " + waTemp(waCold.temp) +
+      " · Most humid: " + waHumid.city + " at " + waHumid.humidity + "%" +
+      " · Average: " + waTemp(waAvg) + " across " + waCities.length + " cities (sample data).";
+  }
+  function waFillSelect(waSelect) {
+    waSelect.innerHTML = waCities.map(function (waC) {
+      return "<option value=\"" + waC.city + "\">" + waC.city + ", " + waC.country + "</option>";
+    }).join("");
+  }
+  function waSelectCity(waName) {
+    var waFound = waCities.filter(function (waC) { return waC.city === waName; })[0];
+    if (waFound) {
+      waCurrent = waFound;
+      waEl("waCitySelect").value = waFound.city;
+      waRender();
+    }
+  }
+  function waSearch() {
+    var waQuery = waEl("waSearch").value.trim().toLowerCase();
+    if (!waQuery) {
+      waEl("waMsg").textContent = "Enter a city name to search.";
+      return;
+    }
+    var waExact = waCities.filter(function (waC) { return waC.city.toLowerCase() === waQuery; })[0];
+    var waMatches = waCities.filter(function (waC) { return waC.city.toLowerCase().indexOf(waQuery) >= 0; });
+    if (waExact) {
+      waSelectCity(waExact.city);
+      waEl("waMsg").textContent = "Showing " + waExact.city + ".";
+    } else if (waMatches.length === 1) {
+      waSelectCity(waMatches[0].city);
+      waEl("waMsg").textContent = "Showing " + waMatches[0].city + " (only match).";
+    } else if (waMatches.length > 1) {
+      waEl("waMsg").textContent = "Multiple matches: " + waMatches.map(function (waC) { return waC.city; }).join(", ") + ". Pick one from the list.";
+    } else {
+      waEl("waMsg").textContent = "No city found matching your search.";
+    }
+  }
+  waFillSelect(waEl("waCitySelect"));
+  waFillSelect(waEl("waCompareA"));
+  waFillSelect(waEl("waCompareB"));
+  waEl("waCompareB").value = "Dubai";
+  waEl("waSearchBtn").addEventListener("click", waSearch);
+  waEl("waSearch").addEventListener("keydown", function (waEvent) {
+    if (waEvent.key === "Enter") { waSearch(); }
+  });
+  waEl("waCitySelect").addEventListener("change", function () {
+    waSelectCity(waEl("waCitySelect").value);
+    waEl("waMsg").textContent = "Showing " + waCurrent.city + ".";
+  });
+  waEl("waUnitBtn").addEventListener("click", function () {
+    waImperial = !waImperial;
+    waRender();
+  });
+  waEl("waFavBtn").addEventListener("click", function () {
+    if (waFavorites.indexOf(waCurrent.city) >= 0) {
+      waEl("waMsg").textContent = waCurrent.city + " is already in favorites.";
+    } else {
+      waFavorites.push(waCurrent.city);
+      waEl("waMsg").textContent = waCurrent.city + " added to favorites.";
+      waRenderFavorites();
+    }
+  });
+  waEl("waCompareBtn").addEventListener("click", function () {
+    var waA = waCities.filter(function (waC) { return waC.city === waEl("waCompareA").value; })[0];
+    var waB = waCities.filter(function (waC) { return waC.city === waEl("waCompareB").value; })[0];
+    var waDiff = Math.abs(waA.temp - waB.temp);
+    var waWarmer = waA.temp === waB.temp ? "Both cities are equally warm." :
+      (waA.temp > waB.temp ? waA.city : waB.city) + " is warmer by " +
+      (waImperial ? (waDiff * 9 / 5).toFixed(1) + " F" : waDiff.toFixed(1) + " C") + ".";
+    waEl("waCompareOut").textContent =
+      waA.city + ": " + waTemp(waA.temp) + ", " + waA.cond + ", humidity " + waA.humidity + "%, wind " + waWind(waA.wind) + " " + waA.dir +
+      " | " + waB.city + ": " + waTemp(waB.temp) + ", " + waB.cond + ", humidity " + waB.humidity + "%, wind " + waWind(waB.wind) + " " + waB.dir +
+      ". " + waWarmer;
+  });
+  waRender();
+})();
+</script>
+</body>
+</html>
