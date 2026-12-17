@@ -39,11 +39,22 @@
           metalness: 0.15
         });
       }
-      var jrvMesh = new THREE.Mesh(new THREE.BoxGeometry(0.62, jrvH, 0.62), jrvMat);
+      var jrvW = jrvMini ? 0.62 : 0.74;
+      var jrvMesh = new THREE.Mesh(new THREE.BoxGeometry(jrvW, jrvH, jrvW), jrvMat);
       jrvMesh.position.set((jrvI - 5.5) * 0.95, jrvH / 2, 0);
       jrvMesh.userData.jrvProject = jrvP;
       jrvGroup.add(jrvMesh);
       jrvMeshes.push(jrvMesh);
+      if (!jrvMini) {
+        var jrvHit = new THREE.Mesh(
+          new THREE.BoxGeometry(0.94, jrvH + 0.7, 0.94),
+          new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
+        );
+        jrvHit.position.set((jrvI - 5.5) * 0.95, (jrvH + 0.7) / 2, 0);
+        jrvHit.userData.jrvProject = jrvP;
+        jrvGroup.add(jrvHit);
+        jrvMeshes.push(jrvHit);
+      }
       if (jrvP.done) {
         var jrvOrb = new THREE.Mesh(
           new THREE.SphereGeometry(jrvIsHighlight ? 0.24 : 0.16, 20, 20),
@@ -79,14 +90,24 @@
     if (!jrvRenderer || !jrvRenderer.domElement) { return false; }
     var jrvBuilt = jrvBuildScene(jrvHighlightRank, jrvMini);
     var jrvCamera = new THREE.PerspectiveCamera(42, 2, 0.1, 100);
-    var jrvTheta = 0.35;
+    var jrvTheta = jrvMini ? 0.35 : 0;
     var jrvPhi = 1.08;
-    var jrvRadius = jrvMini ? 13.5 : 15.5;
+    var jrvRadius = jrvMini ? 13.5 : 12;
     var jrvDragging = false;
     var jrvMoved = 0;
     var jrvLastX = 0;
     var jrvLastY = 0;
     var jrvAutoRotate = !jrvReducedMotion();
+    var jrvSwingPhase = 0;
+    var jrvUserTheta = 0;
+    var jrvPauseUntil = 0;
+    var jrvLastFrameAt = 0;
+    function jrvNow() {
+      return (window.performance && typeof window.performance.now === "function") ? window.performance.now() : Date.now();
+    }
+    function jrvPauseMotion(jrvMs) {
+      jrvPauseUntil = Math.max(jrvPauseUntil, jrvNow() + jrvMs);
+    }
     function jrvResize() {
       var jrvW = jrvCanvas.clientWidth || 600;
       var jrvH = jrvCanvas.clientHeight || 260;
@@ -94,6 +115,10 @@
       jrvRenderer.setSize(jrvW, jrvH, false);
       jrvCamera.aspect = jrvW / jrvH;
       jrvCamera.updateProjectionMatrix();
+      if (!jrvMini) {
+        var jrvFit = 7.6 / (Math.tan(21 * Math.PI / 180) * jrvCamera.aspect);
+        jrvRadius = Math.max(11, Math.min(19, jrvFit));
+      }
     }
     function jrvPlaceCamera() {
       jrvCamera.position.set(
@@ -104,6 +129,9 @@
       jrvCamera.lookAt(0, 1.9, 0);
     }
     function jrvPick(jrvClientX, jrvClientY) {
+      jrvPlaceCamera();
+      if (typeof jrvCamera.updateMatrixWorld === "function") { jrvCamera.updateMatrixWorld(); }
+      if (typeof jrvBuilt.group.updateMatrixWorld === "function") { jrvBuilt.group.updateMatrixWorld(true); }
       var jrvRect = jrvCanvas.getBoundingClientRect();
       var jrvPointer = new THREE.Vector2(
         ((jrvClientX - jrvRect.left) / jrvRect.width) * 2 - 1,
@@ -124,26 +152,35 @@
         (jrvP.done ? (jrvP.demo ? "Complete, click to open the live demo" : "Complete, click to jump to its card") : "Upcoming in the roadmap");
     }
     if (!jrvMini) {
+      jrvCanvas.addEventListener("pointerenter", function () { jrvPauseMotion(3500); });
       jrvCanvas.addEventListener("pointerdown", function (jrvEv) {
         jrvDragging = true; jrvMoved = 0; jrvLastX = jrvEv.clientX; jrvLastY = jrvEv.clientY;
+        jrvPauseMotion(3500);
       });
       window.addEventListener("pointerup", function (jrvEv) {
-        if (jrvDragging && jrvMoved < 6) {
-          var jrvP = jrvPick(jrvEv.clientX, jrvEv.clientY);
-          if (jrvP && jrvP.done && jrvP.demo) { window.location.href = jrvP.demo; }
-          else if (jrvP && jrvP.done) {
-            var jrvCard = document.getElementById("card-p" + jrvP.rank);
-            if (jrvCard) { jrvCard.scrollIntoView({ behavior: jrvReducedMotion() ? "auto" : "smooth", block: "center" }); }
+        if (jrvDragging) {
+          jrvPauseMotion(3500);
+          var jrvRect = jrvCanvas.getBoundingClientRect();
+          var jrvInside = jrvEv.clientX >= jrvRect.left && jrvEv.clientX <= jrvRect.right &&
+            jrvEv.clientY >= jrvRect.top && jrvEv.clientY <= jrvRect.bottom;
+          if (jrvMoved < 8 && jrvInside) {
+            var jrvP = jrvPick(jrvEv.clientX, jrvEv.clientY);
+            if (jrvP && jrvP.done && jrvP.demo) { window.location.href = jrvP.demo; }
+            else if (jrvP && jrvP.done) {
+              var jrvCard = document.getElementById("card-p" + jrvP.rank);
+              if (jrvCard) { jrvCard.scrollIntoView({ behavior: jrvReducedMotion() ? "auto" : "smooth", block: "center" }); }
+            }
           }
         }
         jrvDragging = false;
       });
       jrvCanvas.addEventListener("pointermove", function (jrvEv) {
+        jrvPauseMotion(3500);
         if (jrvDragging) {
           var jrvDx = jrvEv.clientX - jrvLastX;
           var jrvDy = jrvEv.clientY - jrvLastY;
           jrvMoved += Math.abs(jrvDx) + Math.abs(jrvDy);
-          jrvTheta -= jrvDx * 0.008;
+          jrvUserTheta = Math.max(-0.9, Math.min(0.9, jrvUserTheta - jrvDx * 0.008));
           jrvPhi = Math.max(0.55, Math.min(1.45, jrvPhi - jrvDy * 0.005));
           jrvLastX = jrvEv.clientX; jrvLastY = jrvEv.clientY;
         } else {
@@ -157,7 +194,24 @@
     var jrvClock = 0;
     function jrvFrame() {
       jrvClock += 1;
-      if (jrvAutoRotate && !jrvDragging) { jrvTheta += jrvMini ? 0.0016 : 0.0022; }
+      var jrvNowMs = jrvNow();
+      var jrvDt = jrvLastFrameAt ? Math.min(100, jrvNowMs - jrvLastFrameAt) : 16;
+      jrvLastFrameAt = jrvNowMs;
+      if (jrvMini) {
+        if (jrvAutoRotate && !jrvDragging) { jrvTheta += 0.0016; }
+      } else if (!jrvAutoRotate) {
+        jrvTheta = 0;
+        jrvUserTheta = 0;
+        jrvPhi = 1.08;
+      } else if (jrvDragging || jrvNowMs < jrvPauseUntil) {
+        jrvTheta = 0.35 * Math.sin(jrvSwingPhase) + jrvUserTheta;
+      } else {
+        jrvSwingPhase += jrvDt * (2 * Math.PI / 14000);
+        jrvUserTheta += (0 - jrvUserTheta) * Math.min(1, jrvDt * 0.0015);
+        if (Math.abs(jrvUserTheta) < 0.001) { jrvUserTheta = 0; }
+        jrvPhi += (1.08 - jrvPhi) * Math.min(1, jrvDt * 0.0015);
+        jrvTheta = 0.35 * Math.sin(jrvSwingPhase) + jrvUserTheta;
+      }
       jrvBuilt.group.position.y = jrvReducedMotion() ? 0 : Math.sin(jrvClock * 0.02) * 0.05;
       jrvPlaceCamera();
       jrvRenderer.render(jrvBuilt.scene, jrvCamera);
