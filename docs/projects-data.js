@@ -105,11 +105,11 @@
       name: "Hotel Booking System",
       level: "Advanced+",
       tier: 5,
-      status: "upcoming",
-      code: "",
-      demo: "",
-      description: "Planned in the twelve-project roadmap: rooms, date availability, reservations, check-in, check-out, and billing.",
-      tags: ["dates", "persistence"]
+      status: "complete",
+      code: "P10_Hotel_Booking_System.java",
+      demo: "hotel-booking-system.html",
+      description: "Rooms by type with amenities and capacity, date availability with correct overlap rules, seasonal and weekend pricing, guests, reservations with modify, cancel fees, waitlist promotion, check-in and check-out, housekeeping, extra services, exact paise billing with GST and partial payments, occupancy, ADR, and RevPAR reports. Guests and reservations persist through a repository layer to a CSV data file designed for a later JDBC swap; no database claim.",
+      tags: ["date logic", "repository layer", "file persistence", "revenue reports"]
     },
     {
       rank: 11,

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P10 Hotel Booking System — Demo</title>
+<style>
+  :root { color-scheme: dark; --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --green:#3fb950; --amber:#d29922; --red:#f85149; --purple:#7c6cf0; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  header, main, footer { max-width: 1180px; margin: 0 auto; padding: 24px 20px; }
+  h1 { margin-bottom: 4px; }
+  .sub { color: var(--muted); margin-top: 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { background:#21262d; padding:2px 6px; border-radius:6px; font-size:.85em; }
+  footer { color: var(--muted); font-size:.9rem; }
+  .panel { background: var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin:16px 0; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:end; }
+  label { display:flex; flex-direction:column; gap:4px; font-size:.85rem; color:var(--muted); }
+  input, select, button { font: inherit; padding:8px 12px; border-radius:8px; border:1px solid var(--border); background:#21262d; color:var(--text); }
+  button { cursor:pointer; }
+  button:hover { border-color: var(--accent); }
+  .layout { display:grid; grid-template-columns: 1fr 1fr; gap:16px; align-items:start; }
+  @media (max-width: 880px) { .layout { grid-template-columns: 1fr; } }
+  .calwrap { overflow-x:auto; }
+  table.cal { border-collapse:collapse; font-size:.72rem; min-width:760px; }
+  table.cal th, table.cal td { border:1px solid var(--border); padding:4px 2px; text-align:center; min-width:34px; }
+  table.cal th.roomhead, table.cal td.roomcell { text-align:left; padding-left:8px; min-width:118px; font-size:.8rem; }
+  td.free { background:#12261a; color:var(--green); }
+  td.booked { background:#3d2c07; color:var(--amber); }
+  td.today { outline:2px solid var(--accent); outline-offset:-2px; }
+  .msg { color: var(--amber); min-height: 1.2em; }
+  .totals p { margin:4px 0; display:flex; justify-content:space-between; gap:12px; }
+  .resline { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:8px 0; border-bottom:1px solid var(--border); }
+  .bars { display:flex; gap:4px; align-items:end; height:110px; margin-top:10px; }
+  .barcol { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:.65rem; color:var(--muted); }
+  .bar { width:100%; background:var(--purple); border-radius:4px 4px 0 0; min-height:2px; }
+  .svc { flex-direction:row; align-items:center; gap:6px; color:var(--text); font-size:.9rem; }
+  .jrv-badge { display:flex; align-items:center; gap:14px; background:var(--card,#161b22); border:1px solid var(--border,#30363d); border-radius:12px; padding:8px 16px; margin:14px 0 0; }
+  #jrvBadgeCanvas { width:220px; height:84px; display:block; flex:none; }
+  .jrv-badge p { margin:0; color:var(--muted,#8b949e); font-size:.9rem; }
+  .jrv-badge strong { color:var(--text,#e6edf3); }
+</style>
+</head>
+<body>
+<header>
+  <h1>P10 · Hotel Booking System</h1>
+  <p class="sub">Booking demo mirroring <code>P10_Hotel_Booking_System.java</code>: rooms by type, date availability with correct overlap rules (checkout day is free), seasonal and weekend pricing, extra services, GST 12 percent, cancellation fees by days before check-in, waitlist, and occupancy reports. The Java program persists guests and reservations through a repository layer to a CSV data file, designed so JDBC and MySQL could replace it later; this demo keeps sample data in the browser only and is not a real hotel.</p>
+  <p><a href="index.html">Back to all projects</a> · <a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P10_Hotel_Booking_System.java">View Java code</a></p>
+  <div class="jrv-badge">
+    <canvas id="jrvBadgeCanvas" data-rank="10" aria-label="Rank pillar 10 of 12 highlighted"></canvas>
+    <p><strong>Rank P10 of 12 &middot; Advanced+</strong><br>Highlighted pillar among all twelve projects, P1 to P12. Taller and brighter means higher ranking. <a href="index.html">See the full 3D ranking</a></p>
+  </div>
+</header>
+<main>
+  <section class="panel">
+    <h2>Availability calendar, next 14 days</h2>
+    <p class="sub">Each cell is one room-night. Amber means booked, green means free. A stay occupies nights from check-in up to but not including checkout, so the next guest can arrive on checkout day.</p>
+    <div class="calwrap" id="hbCalendar"></div>
+  </section>
+  <div class="layout">
+    <section class="panel">
+      <h2>Book a room</h2>
+      <div class="row">
+        <label>Guest name<input id="hbGuest" type="text" value="Prince Shah"></label>
+        <label>Room type
+          <select id="hbType">
+            <option value="STANDARD">Standard, sleeps 2, base Rs 2999</option>
+            <option value="DELUXE">Deluxe, sleeps 3, base Rs 4999</option>
+            <option value="SUITE" selected>Suite, sleeps 4, base Rs 8999</option>
+            <option value="FAMILY">Family, sleeps 5, base Rs 6499</option>
+          </select>
+        </label>
+        <label>Guests<input id="hbGuests" type="number" min="1" max="10" value="2"></label>
+        <label>Check-in<input id="hbCheckIn" type="date"></label>
+        <label>Check-out<input id="hbCheckOut" type="date"></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <label class="svc"><input id="hbSvcBreakfast" type="checkbox" checked> Breakfast Rs 499 per guest per night</label>
+        <label class="svc"><input id="hbSvcSpa" type="checkbox"> Spa Rs 1499 flat</label>
+        <label class="svc"><input id="hbSvcTransfer" type="checkbox"> Airport transfer Rs 999 flat</label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button id="hbQuoteBtn" type="button">Get price quote</button>
+        <button id="hbBookBtn" type="button">Book now</button>
+      </div>
+      <p class="msg" id="hbMsg"></p>
+      <div class="totals" id="hbQuote"></div>
+    </section>
+    <section class="panel">
+      <h2>Reservations</h2>
+      <div id="hbReservations"></div>
+      <h2>Occupancy, next 14 days</h2>
+      <div class="bars" id="hbOccupancy"></div>
+      <p class="sub" id="hbReport"></p>
+    </section>
+  </div>
+  <noscript><p class="sub">JavaScript is disabled. Rooms: Standard 101 to 104, Deluxe 201 to 203 and 304, Family 204 and 303, Suite 301 and 302. Enable JavaScript for the interactive calendar and booking demo.</p></noscript>
+</main>
+<footer>
+  <p>JavaScript recreation mirroring the Java program, with sample rooms and reservations. Licensed under the MIT License.</p>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="projects-data.js?v=7"></script>
+<script src="rank-badge.js?v=7"></script>
+<script>
+"use strict";
+(function () {
+  var hbTypes = {
+    STANDARD: { basePaise: 299900, capacity: 2 },
+    DELUXE: { basePaise: 499900, capacity: 3 },
+    SUITE: { basePaise: 899900, capacity: 4 },
+    FAMILY: { basePaise: 649900, capacity: 5 }
+  };
+  var hbRooms = [
+    { number: 101, type: "STANDARD" }, { number: 102, type: "STANDARD" },
+    { number: 103, type: "STANDARD" }, { number: 104, type: "STANDARD" },
+    { number: 201, type: "DELUXE" }, { number: 202, type: "DELUXE" },
+    { number: 203, type: "DELUXE" }, { number: 204, type: "FAMILY" },
+    { number: 301, type: "SUITE" }, { number: 302, type: "SUITE" },
+    { number: 303, type: "FAMILY" }, { number: 304, type: "DELUXE" }
+  ];
+  var hbServices = {
+    BREAKFAST: { pricePaise: 49900, perNight: true, perGuest: true },
+    SPA: { pricePaise: 149900, perNight: false, perGuest: false },
+    AIRPORT_TRANSFER: { pricePaise: 99900, perNight: false, perGuest: false }
+  };
+  function hbDay(offset) {
+    var hbNow = new Date();
+    var hbDate = new Date(hbNow.getFullYear(), hbNow.getMonth(), hbNow.getDate() + offset);
+    return hbDate;
+  }
+  function hbIso(hbDate) {
+    function hbPad(hbN) { return (hbN < 10 ? "0" : "") + hbN; }
+    return hbDate.getFullYear() + "-" + hbPad(hbDate.getMonth() + 1) + "-" + hbPad(hbDate.getDate());
+  }
+  function hbParse(hbText) {
+    var hbParts = hbText.split("-");
+    if (hbParts.length !== 3) { return null; }
+    var hbDate = new Date(Number(hbParts[0]), Number(hbParts[1]) - 1, Number(hbParts[2]));
+    return isNaN(hbDate.getTime()) ? null : hbDate;
+  }
+  function hbAddDays(hbDate, hbCount) {
+    return new Date(hbDate.getFullYear(), hbDate.getMonth(), hbDate.getDate() + hbCount);
+  }
+  function hbNights(hbIn, hbOut) {
+    return Math.round((hbOut - hbIn) / 86400000);
+  }
+  var hbNextId = 1006;
+  var hbReservations = [
+    { id: 1001, guest: "Asha Verma", room: 201, type: "DELUXE", checkIn: hbDay(0), checkOut: hbDay(3), guests: 2, services: ["BREAKFAST"], status: "CHECKED_IN", paidPaise: 0 },
+    { id: 1002, guest: "Rohan Mehta", room: 301, type: "SUITE", checkIn: hbDay(2), checkOut: hbDay(5), guests: 2, services: ["BREAKFAST", "SPA"], status: "CONFIRMED", paidPaise: 0 },
+    { id: 1003, guest: "Meera Nair", room: 204, type: "FAMILY", checkIn: hbDay(1), checkOut: hbDay(4), guests: 4, services: ["BREAKFAST", "AIRPORT_TRANSFER"], status: "CONFIRMED", paidPaise: 0 },
+    { id: 1004, guest: "Karan Singh", room: 101, type: "STANDARD", checkIn: hbDay(4), checkOut: hbDay(6), guests: 1, services: [], status: "CONFIRMED", paidPaise: 0 },
+    { id: 1005, guest: "Sneha Reddy", room: 302, type: "SUITE", checkIn: hbDay(1), checkOut: hbDay(3), guests: 2, services: [], status: "CONFIRMED", paidPaise: 0 }
+  ];
+  var hbWaitlist = [];
+  function hbRupees(hbPaise) {
+    var hbAbs = Math.abs(hbPaise);
+    var hbRem = hbAbs % 100;
+    return (hbPaise < 0 ? "-" : "") + "Rs " + Math.floor(hbAbs / 100) + "." + (hbRem < 10 ? "0" : "") + hbRem;
+  }
+  function hbSeason(hbDate) {
+    var hbMonth = hbDate.getMonth() + 1;
+    if (hbMonth === 12 || hbMonth === 1) { return 1.40; }
+    if (hbMonth === 4 || hbMonth === 5 || hbMonth === 10 || hbMonth === 11) { return 1.15; }
+    return 1.0;
+  }
+  function hbNightly(hbType, hbDate) {
+    var hbDow = hbDate.getDay();
+    var hbWeekend = hbDow === 0 || hbDow === 6 ? 1.25 : 1.0;
+    return Math.round(hbTypes[hbType].basePaise * hbSeason(hbDate) * hbWeekend);
+  }
+  function hbQuote(hbType, hbIn, hbOut, hbGuestCount, hbServiceList) {
+    var hbRoom = 0;
+    var hbLines = [];
+    for (var hbDate = hbIn; hbDate < hbOut; hbDate = hbAddDays(hbDate, 1)) {
+      var hbPrice = hbNightly(hbType, hbDate);
+      hbRoom += hbPrice;
+      hbLines.push(hbIso(hbDate) + " " + hbRupees(hbPrice));
+    }
+    var hbNightCount = hbNights(hbIn, hbOut);
+    var hbSvcTotal = 0;
+    hbServiceList.forEach(function (hbKey) {
+      var hbSvc = hbServices[hbKey];
+      var hbAmount = hbSvc.pricePaise;
+      if (hbSvc.perNight) { hbAmount *= hbNightCount; }
+      if (hbSvc.perGuest) { hbAmount *= hbGuestCount; }
+      hbSvcTotal += hbAmount;
+    });
+    var hbTax = Math.round((hbRoom + hbSvcTotal) * 12 / 100);
+    return { roomPaise: hbRoom, servicesPaise: hbSvcTotal, taxPaise: hbTax, totalPaise: hbRoom + hbSvcTotal + hbTax, lines: hbLines };
+  }
+  function hbActive(hbRes) {
+    return hbRes.status === "CONFIRMED" || hbRes.status === "CHECKED_IN";
+  }
+  function hbRoomFree(hbRoomNumber, hbIn, hbOut) {
+    return !hbReservations.some(function (hbRes) {
+      return hbRes.room === hbRoomNumber && hbActive(hbRes) && hbIn < hbRes.checkOut && hbRes.checkIn < hbOut;
+    });
+  }
+  function hbFindRoom(hbType, hbIn, hbOut, hbGuestCount) {
+    for (var hbI = 0; hbI < hbRooms.length; hbI++) {
+      var hbRoom = hbRooms[hbI];
+      if (hbRoom.type === hbType && hbTypes[hbType].capacity >= hbGuestCount && hbRoomFree(hbRoom.number, hbIn, hbOut)) {
+        return hbRoom;
+      }
+    }
+    return null;
+  }
+  function hbCancelPercent(hbDaysBefore) {
+    if (hbDaysBefore >= 7) { return 0; }
+    if (hbDaysBefore >= 3) { return 25; }
+    if (hbDaysBefore >= 1) { return 50; }
+    return 100;
+  }
+  function hbEscape(hbText) {
+    return String(hbText).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function hbEl(hbId) { return document.getElementById(hbId); }
+  function hbRenderCalendar() {
+    var hbHtml = "<table class=\"cal\"><tr><th class=\"roomhead\">Room</th>";
+    var hbD;
+    for (hbD = 0; hbD < 14; hbD++) {
+      var hbDate = hbDay(hbD);
+      hbHtml += "<th>" + (hbDate.getMonth() + 1) + "/" + hbDate.getDate() + "</th>";
+    }
+    hbHtml += "</tr>";
+    hbRooms.forEach(function (hbRoom) {
+      hbHtml += "<tr><td class=\"roomcell\">" + hbRoom.number + " " + hbRoom.type + "</td>";
+      for (hbD = 0; hbD < 14; hbD++) {
+        var hbNight = hbDay(hbD);
+        var hbFree = hbRoomFree(hbRoom.number, hbNight, hbAddDays(hbNight, 1));
+        hbHtml += "<td class=\"" + (hbFree ? "free" : "booked") + (hbD === 0 ? " today" : "") + "\">" + (hbFree ? "free" : "booked") + "</td>";
+      }
+      hbHtml += "</tr>";
+    });
+    hbHtml += "</table>";
+    hbEl("hbCalendar").innerHTML = hbHtml;
+  }
+  function hbRenderReservations() {
+    var hbHtml = "";
+    hbReservations.forEach(function (hbRes) {
+      var hbQuoteResult = hbQuote(hbRes.type, hbRes.checkIn, hbRes.checkOut, hbRes.guests, hbRes.services);
+      hbHtml += "<div class=\"resline\"><span><strong>" + hbRes.id + "</strong> " + hbEscape(hbRes.guest)
+        + " · Room " + hbRes.room + " " + hbRes.type + " · " + hbIso(hbRes.checkIn) + " to "
+        + hbIso(hbRes.checkOut) + " · " + hbRes.status + " · Total " + hbRupees(hbQuoteResult.totalPaise)
+        + (hbRes.status === "CANCELLED" ? " · Fee " + hbRupees(hbRes.feePaise || 0) : "") + "</span>"
+        + (hbRes.status === "CONFIRMED" ? "<button type=\"button\" data-cancel=\"" + hbRes.id + "\">Cancel</button>" : "")
+        + "</div>";
+    });
+    if (hbWaitlist.length) {
+      hbHtml += "<p class=\"sub\">Waitlist: " + hbWaitlist.map(function (hbEntry) {
+        return hbEscape(hbEntry.guest) + " " + hbEntry.type + " " + hbIso(hbEntry.checkIn) + " to " + hbIso(hbEntry.checkOut);
+      }).join("; ") + "</p>";
+    }
+    hbEl("hbReservations").innerHTML = hbHtml || "<p class=\"sub\">No reservations yet.</p>";
+    var hbButtons = hbEl("hbReservations").querySelectorAll("[data-cancel]");
+    Array.prototype.forEach.call(hbButtons, function (hbButton) {
+      hbButton.addEventListener("click", function () {
+        hbCancel(Number(hbButton.getAttribute("data-cancel")));
+      });
+    });
+  }
+  function hbRenderOccupancy() {
+    var hbHtml = "";
+    var hbSold = 0;
+    var hbRevenue = 0;
+    for (var hbD = 0; hbD < 14; hbD++) {
+      var hbNight = hbDay(hbD);
+      var hbCount = 0;
+      hbRooms.forEach(function (hbRoom) {
+        if (!hbRoomFree(hbRoom.number, hbNight, hbAddDays(hbNight, 1))) {
+          hbCount++;
+          hbRevenue += hbNightly(hbRoom.type, hbNight);
+        }
+      });
+      hbSold += hbCount;
+      var hbPct = Math.round(hbCount * 100 / hbRooms.length);
+      hbHtml += "<div class=\"barcol\"><span>" + hbPct + "%</span><div class=\"bar\" style=\"height:"
+        + Math.max(2, hbPct) + "px\"></div><span>" + (hbNight.getMonth() + 1) + "/" + hbNight.getDate() + "</span></div>";
+    }
+    hbEl("hbOccupancy").innerHTML = hbHtml;
+    var hbAvailable = hbRooms.length * 14;
+    var hbAdr = hbSold ? Math.round(hbRevenue / hbSold) : 0;
+    var hbRevpar = Math.round(hbRevenue / hbAvailable);
+    hbEl("hbReport").textContent = "Next 14 days: " + hbSold + " of " + hbAvailable
+      + " room nights sold (" + (hbSold * 100 / hbAvailable).toFixed(2) + "% occupancy), room revenue "
+      + hbRupees(hbRevenue) + ", ADR " + hbRupees(hbAdr) + ", RevPAR " + hbRupees(hbRevpar) + ".";
+  }
+  function hbRenderAll() {
+    hbRenderCalendar();
+    hbRenderReservations();
+    hbRenderOccupancy();
+  }
+  function hbReadForm() {
+    var hbIn = hbParse(hbEl("hbCheckIn").value);
+    var hbOut = hbParse(hbEl("hbCheckOut").value);
+    var hbServiceList = [];
+    if (hbEl("hbSvcBreakfast").checked) { hbServiceList.push("BREAKFAST"); }
+    if (hbEl("hbSvcSpa").checked) { hbServiceList.push("SPA"); }
+    if (hbEl("hbSvcTransfer").checked) { hbServiceList.push("AIRPORT_TRANSFER"); }
+    return {
+      guest: hbEl("hbGuest").value.trim(),
+      type: hbEl("hbType").value,
+      guests: Number(hbEl("hbGuests").value),
+      checkIn: hbIn,
+      checkOut: hbOut,
+      services: hbServiceList
+    };
+  }
+  function hbValidate(hbForm) {
+    if (!hbForm.guest) { return "Enter a guest name."; }
+    if (!hbForm.checkIn || !hbForm.checkOut || hbForm.checkOut <= hbForm.checkIn) {
+      return "Check-out must be after check-in.";
+    }
+    if (!(hbForm.guests >= 1) || hbForm.guests > hbTypes[hbForm.type].capacity) {
+      return "A " + hbForm.type + " room sleeps " + hbTypes[hbForm.type].capacity + " guests.";
+    }
+    return "";
+  }
+  function hbShowQuote() {
+    var hbForm = hbReadForm();
+    var hbError = hbValidate(hbForm);
+    if (hbError) {
+      hbEl("hbMsg").textContent = hbError;
+      return null;
+    }
+    var hbQuoteResult = hbQuote(hbForm.type, hbForm.checkIn, hbForm.checkOut, hbForm.guests, hbForm.services);
+    var hbRoom = hbFindRoom(hbForm.type, hbForm.checkIn, hbForm.checkOut, hbForm.guests);
+    hbEl("hbQuote").innerHTML = hbQuoteResult.lines.map(function (hbLine) {
+      var hbParts = hbLine.split(" ");
+      return "<p><span>" + hbParts[0] + "</span><span>" + hbParts.slice(1).join(" ") + "</span></p>";
+    }).join("")
+      + "<p><span>Room total</span><span>" + hbRupees(hbQuoteResult.roomPaise) + "</span></p>"
+      + "<p><span>Services</span><span>" + hbRupees(hbQuoteResult.servicesPaise) + "</span></p>"
+      + "<p><span>GST 12%</span><span>" + hbRupees(hbQuoteResult.taxPaise) + "</span></p>"
+      + "<p><strong>Grand total</strong><strong>" + hbRupees(hbQuoteResult.totalPaise) + "</strong></p>";
+    hbEl("hbMsg").textContent = hbRoom
+      ? "Room " + hbRoom.number + " is available for the full stay."
+      : "No " + hbForm.type + " room is free for the full stay. Booking will join the waitlist.";
+    return { form: hbForm, quote: hbQuoteResult, room: hbRoom };
+  }
+  function hbBook() {
+    var hbResult = hbShowQuote();
+    if (!hbResult) { return; }
+    var hbForm = hbResult.form;
+    if (!hbResult.room) {
+      hbWaitlist.push({ guest: hbForm.guest, type: hbForm.type, checkIn: hbForm.checkIn, checkOut: hbForm.checkOut, guests: hbForm.guests });
+      hbEl("hbMsg").textContent = "Added to the waitlist at position " + hbWaitlist.length + ".";
+      hbRenderAll();
+      return;
+    }
+    var hbRes = {
+      id: hbNextId, guest: hbForm.guest, room: hbResult.room.number, type: hbForm.type,
+      checkIn: hbForm.checkIn, checkOut: hbForm.checkOut, guests: hbForm.guests,
+      services: hbForm.services, status: "CONFIRMED", paidPaise: 0
+    };
+    hbNextId++;
+    hbReservations.push(hbRes);
+    hbEl("hbMsg").textContent = "Booked reservation " + hbRes.id + " in room " + hbRes.room
+      + ". Total " + hbRupees(hbResult.quote.totalPaise) + ".";
+    hbRenderAll();
+  }
+  function hbCancel(hbId) {
+    var hbRes = null;
+    hbReservations.forEach(function (hbItem) { if (hbItem.id === hbId) { hbRes = hbItem; } });
+    if (!hbRes || hbRes.status !== "CONFIRMED") { return; }
+    var hbDaysBefore = hbNights(hbDay(0), hbRes.checkIn);
+    var hbQuoteResult = hbQuote(hbRes.type, hbRes.checkIn, hbRes.checkOut, hbRes.guests, hbRes.services);
+    var hbFee = hbDaysBefore <= 0
+      ? hbNightly(hbRes.type, hbRes.checkIn)
+      : Math.round(hbQuoteResult.roomPaise * hbCancelPercent(hbDaysBefore) / 100);
+    hbRes.status = "CANCELLED";
+    hbRes.feePaise = hbFee;
+    var hbNote = "Cancelled reservation " + hbId + ". Days before check-in " + hbDaysBefore
+      + ", fee " + hbRupees(hbFee) + ".";
+    var hbRemaining = [];
+    hbWaitlist.forEach(function (hbEntry) {
+      var hbRoom = hbFindRoom(hbEntry.type, hbEntry.checkIn, hbEntry.checkOut, hbEntry.guests);
+      if (hbRoom) {
+        var hbPromoted = {
+          id: hbNextId, guest: hbEntry.guest, room: hbRoom.number, type: hbEntry.type,
+          checkIn: hbEntry.checkIn, checkOut: hbEntry.checkOut, guests: hbEntry.guests,
+          services: [], status: "CONFIRMED", paidPaise: 0
+        };
+        hbNextId++;
+        hbReservations.push(hbPromoted);
+        hbNote += " Waitlist promoted: " + hbEntry.guest + " booked room " + hbRoom.number
+          + " as reservation " + hbPromoted.id + ".";
+      } else {
+        hbRemaining.push(hbEntry);
+      }
+    });
+    hbWaitlist = hbRemaining;
+    hbEl("hbMsg").textContent = hbNote;
+    hbRenderAll();
+  }
+  hbEl("hbCheckIn").value = hbIso(hbDay(3));
+  hbEl("hbCheckOut").value = hbIso(hbDay(6));
+  hbEl("hbQuoteBtn").addEventListener("click", hbShowQuote);
+  hbEl("hbBookBtn").addEventListener("click", hbBook);
+  hbRenderAll();
+  hbShowQuote();
+  window.hbHotelDemo = {
+    quote: hbQuote, nightly: hbNightly, roomFree: hbRoomFree, findRoom: hbFindRoom,
+    cancelPercent: hbCancelPercent, reservations: function () { return hbReservations; },
+    waitlist: function () { return hbWaitlist; }, day: hbDay, iso: hbIso
+  };
+})();
+</script>
+</body>
+</html>
