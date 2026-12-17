@@ -97,8 +97,8 @@
       status: "complete",
       code: "P9_Face_Recognition_Attendance.java",
       demo: "face-recognition-attendance.html",
-      description: "Enroll 16-dimension face patterns with averaged sample templates, recognize simulated scans by Euclidean distance and cosine confidence against a threshold, reject unknown faces, mark attendance once per day with late cutoff, and produce daily, monthly, department, and CSV reports. Patterns stand in for face embeddings; no camera or OpenCV.",
-      tags: ["feature vectors", "cosine similarity", "threshold matching", "reports"]
+      description: "Synthetic 24x24 faces pass through alignment, contrast stretch, histogram equalization, and brightness normalization into 128-dimension intensity and gradient embeddings. k-NN weighted voting, confidence and margin checks, ROC and EER calibration, liveness challenges, attendance analytics, and CSV reports. Synthetic data only; no camera or OpenCV.",
+      tags: ["image preprocessing", "embeddings", "ROC calibration", "liveness"]
     },
     {
       rank: 10,
