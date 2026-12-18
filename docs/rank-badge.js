@@ -1,4 +1,3 @@
-// #21
 "use strict";
 (function () {
   var jrvSource = (typeof window !== "undefined" && window.javaProjectsData &&
