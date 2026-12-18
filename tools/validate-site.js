@@ -1,3 +1,4 @@
+// #26
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -18,6 +19,12 @@ function vsCheck(vsCondition, vsMessage) {
 function vsRead(vsFile) {
   return fs.readFileSync(vsFile, "utf8");
 }
+const vsReadRaw = vsRead;
+vsRead = function (vsFile) {
+  return vsReadRaw(vsFile)
+    .replace(/^(<!DOCTYPE html>\n)<!-- #\d+ -->\n/, "$1")
+    .replace(new RegExp("^" + "/" + "/" + " #\\d+\\n"), "");
+};
 
 function vsStripStrings(vsText) {
   return vsText
