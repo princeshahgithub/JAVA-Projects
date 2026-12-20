@@ -20,6 +20,13 @@
   .cell.win { border-color: var(--green); color: var(--green); }
   .status { font-size:1.1rem; font-weight:600; min-height:1.4em; }
   .score { color: var(--muted); }
+  .controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:16px 0 4px; }
+  .controls label { color:var(--muted); font-size:.95rem; }
+  select { background:#21262d; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:.95rem; }
+  .cell.x { color:#58a6ff; }
+  .cell.o { color:#f85149; }
+  .cell.win { background:#123524; border-color:var(--green); color:var(--green); }
+  .cell:disabled { cursor:default; opacity:1; }
   button.action { background:#21262d; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px 14px; font-size:.95rem; cursor:pointer; }
   button.action:hover { border-color: var(--accent); }
   footer { color: var(--muted); font-size:.9rem; }
@@ -32,7 +39,7 @@
 <body>
 <header>
   <h1>P4 · Tic-Tac-Toe Game</h1>
-  <p class="sub">Playable demo mirroring the Java Swing program <code>P4_Tic_Tac_Toe_Game.java</code>: two players, X and O, win and draw detection.
+  <p class="sub">Playable demo mirroring the Java Swing program <code>P4_Tic_Tac_Toe_Game.java</code>: Vs AI with Easy, Medium, and Hard minimax difficulty, two-player mode, scoreboard, turn indicator, and winning-line highlight.
   <a href="index.html">Back to all projects</a> ·
   <a href="https://github.com/princeshahgithub/JAVA-Projects/blob/main/P4_Tic_Tac_Toe_Game.java">View Java code</a></p>
   <div class="jrv-badge">
@@ -41,6 +48,12 @@
   </div>
 </header>
 <main>
+  <div class="controls">
+    <label for="tttMode">Mode</label>
+    <select id="tttMode"><option value="ai" selected>Vs AI</option><option value="two">Two Players</option></select>
+    <label for="tttDifficulty">Difficulty</label>
+    <select id="tttDifficulty"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard" selected>Hard</option></select>
+  </div>
   <p class="status" id="tttStatus">Player X to move.</p>
   <div class="board" id="tttBoard"></div>
   <p class="score" id="tttScore">Score: X 0 · O 0 · Draws 0</p>
@@ -59,6 +72,7 @@
   var tttScoreX = 0;
   var tttScoreO = 0;
   var tttDraws = 0;
+  var tttAiThinking = false;
   var tttLines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
   function tttEl(id) { return document.getElementById(id); }
   function tttWinner() {
@@ -71,13 +85,68 @@
     }
     return null;
   }
+  function tttEmpty() {
+    var cells = [];
+    tttCells.forEach(function (mark, index) { if (mark === "") { cells.push(index); } });
+    return cells;
+  }
+  function tttCompleting(mark) {
+    var empty = tttEmpty();
+    for (var i = 0; i < empty.length; i++) {
+      tttCells[empty[i]] = mark;
+      var wins = tttWinner() !== null;
+      tttCells[empty[i]] = "";
+      if (wins) { return empty[i]; }
+    }
+    return -1;
+  }
+  function tttMinimax(aiTurn, depth) {
+    var result = tttWinner();
+    if (result && result.mark === "O") { return 10 - depth; }
+    if (result && result.mark === "X") { return depth - 10; }
+    var empty = tttEmpty();
+    if (empty.length === 0) { return 0; }
+    var best = aiTurn ? -Infinity : Infinity;
+    empty.forEach(function (move) {
+      tttCells[move] = aiTurn ? "O" : "X";
+      var score = tttMinimax(!aiTurn, depth + 1);
+      tttCells[move] = "";
+      best = aiTurn ? Math.max(best, score) : Math.min(best, score);
+    });
+    return best;
+  }
+  function tttAiMove() {
+    var empty = tttEmpty();
+    if (empty.length === 0) { return -1; }
+    var difficulty = tttEl("tttDifficulty").value;
+    if (difficulty === "easy") {
+      return empty[Math.floor(Math.random() * empty.length)];
+    }
+    if (difficulty === "medium") {
+      var winning = tttCompleting("O");
+      if (winning >= 0) { return winning; }
+      var blocking = tttCompleting("X");
+      if (blocking >= 0) { return blocking; }
+      return empty[Math.floor(Math.random() * empty.length)];
+    }
+    var bestScore = -Infinity;
+    var bestMove = empty[0];
+    empty.forEach(function (move) {
+      tttCells[move] = "O";
+      var score = tttMinimax(false, 0);
+      tttCells[move] = "";
+      if (score > bestScore) { bestScore = score; bestMove = move; }
+    });
+    return bestMove;
+  }
   function tttRender(winLine) {
     var board = tttEl("tttBoard");
     board.innerHTML = "";
     tttCells.forEach(function (mark, index) {
       var button = document.createElement("button");
       button.type = "button";
-      button.className = "cell" + (winLine && winLine.indexOf(index) >= 0 ? " win" : "");
+      button.className = "cell" + (mark ? " " + mark.toLowerCase() : "") + (winLine && winLine.indexOf(index) >= 0 ? " win" : "");
+      button.disabled = tttOver || mark !== "";
       button.textContent = mark;
       button.setAttribute("aria-label", "Cell " + (index + 1));
       button.addEventListener("click", function () { tttPlay(index); });
@@ -86,8 +155,7 @@
     tttEl("tttScore").textContent =
       "Score: X " + tttScoreX + " · O " + tttScoreO + " · Draws " + tttDraws;
   }
-  function tttPlay(index) {
-    if (tttOver || tttCells[index] !== "") { return; }
+  function tttApply(index) {
     tttCells[index] = tttTurn;
     var result = tttWinner();
     if (result) {
@@ -105,16 +173,35 @@
       return;
     }
     tttTurn = tttTurn === "X" ? "O" : "X";
-    tttEl("tttStatus").textContent = "Player " + tttTurn + " to move.";
+    var vsAi = tttEl("tttMode").value === "ai";
+    tttEl("tttStatus").textContent = vsAi && tttTurn === "O" ? "AI to move." : "Player " + tttTurn + " to move.";
     tttRender(null);
   }
-  tttEl("tttReset").addEventListener("click", function () {
+  function tttPlay(index) {
+    if (tttOver || tttAiThinking || tttCells[index] !== "") { return; }
+    if (tttEl("tttMode").value === "ai" && tttTurn === "O") { return; }
+    tttApply(index);
+    if (!tttOver && tttEl("tttMode").value === "ai" && tttTurn === "O") {
+      tttAiThinking = true;
+      tttEl("tttStatus").textContent = "AI is thinking.";
+      setTimeout(function () {
+        var move = tttAiMove();
+        tttAiThinking = false;
+        if (move >= 0 && !tttOver) { tttApply(move); }
+      }, 350);
+    }
+  }
+  function tttStartRound() {
     tttCells = ["", "", "", "", "", "", "", "", ""];
     tttTurn = "X";
     tttOver = false;
+    tttAiThinking = false;
     tttEl("tttStatus").textContent = "Player X to move.";
     tttRender(null);
-  });
+  }
+  tttEl("tttReset").addEventListener("click", tttStartRound);
+  tttEl("tttMode").addEventListener("change", tttStartRound);
+  tttEl("tttDifficulty").addEventListener("change", tttStartRound);
   tttEl("tttClearScore").addEventListener("click", function () {
     tttScoreX = 0;
     tttScoreO = 0;

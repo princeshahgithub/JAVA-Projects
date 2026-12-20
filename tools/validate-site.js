@@ -154,6 +154,18 @@ vsCheck(!vsIndex.toLowerCase().includes("babel"), "index uses no in-browser Babe
       "docs/" + vsName + " has back link and rank badge");
   });
 
+const vsTicTacToe = vsRead(path.join(vsDocs, "tic-tac-toe.html"));
+["Vs AI", "Two Players", "Easy", "Medium", "Hard", "tttAiMove", "tttMinimax",
+  "Score: X", "AI is thinking", "winning-line highlight"].forEach(function (vsNeedle) {
+  vsCheck(vsTicTacToe.includes(vsNeedle),
+    "P4 demo includes enhanced feature: " + vsNeedle);
+});
+const vsP4 = vsRead(path.join(vsRoot, "P4_Tic_Tac_Toe_Game.java"));
+["Difficulty", "AiPlayer", "minimax", "Two Players", "Score: X",
+  "Player X to move", "selftest"].forEach(function (vsNeedle) {
+  vsCheck(vsP4.includes(vsNeedle), "P4 Java includes enhanced feature: " + vsNeedle);
+});
+
 fs.readdirSync(vsDocs).sort().forEach(function (vsName) {
   if (vsName.endsWith(".html")) {
     vsScanHtml(path.join(vsDocs, vsName));
