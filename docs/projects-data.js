@@ -42,8 +42,8 @@
       status: "complete",
       code: "P4_Tic_Tac_Toe_Game.java",
       demo: "tic-tac-toe.html",
-      description: "Two-player Tic-Tac-Toe with a Swing graphical interface.",
-      tags: ["Swing", "event handling", "win detection"]
+      description: "Enhanced Tic-Tac-Toe: Vs AI Easy, Medium, and Hard minimax, two-player mode, scoreboard, turn indicator, and winning-line highlight.",
+      tags: ["Swing", "minimax AI", "scoreboard"]
     },
     {
       rank: 5,
